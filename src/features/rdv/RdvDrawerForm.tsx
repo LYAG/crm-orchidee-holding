@@ -8,13 +8,29 @@ import {
   ProFormTextArea,
 } from '@ant-design/pro-components';
 import { Alert, App, Form } from 'antd';
-import dayjs from 'dayjs';
+import dayjs, { type Dayjs } from 'dayjs';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { UserRole } from '@/lib/constants';
 import { professionnelService, rdvService, supportService } from '@/services';
 import type { ProfessionnelSante, RendezVous, SupportCommercial } from '@/types';
 import { estDisponibleCeJour, formatJoursConsultation, jourSemaineDepuisDate } from '../professionnels/utils';
+
+dayjs.extend(customParseFormat);
+
+/** Formats que peut porter le champ date : ISO (RDV existant) ou format d'affichage du picker. */
+const FORMATS_DATE_HEURE = ['YYYY-MM-DDTHH:mm:ss', 'YYYY-MM-DD HH:mm:ss', 'YYYY-MM-DDTHH:mm', 'DD/MM/YYYY HH:mm'];
+
+/**
+ * ProFormDateTimePicker restitue sa valeur sous forme de chaîne dans le format d'affichage
+ * (DD/MM/YYYY HH:mm), que dayjs() seul ne sait pas relire (« Invalid Date » partait au backend).
+ */
+function lireDateHeure(valeur: unknown): Dayjs | null {
+  if (!valeur) return null;
+  const d = dayjs.isDayjs(valeur) ? valeur : dayjs(String(valeur), FORMATS_DATE_HEURE, true);
+  return d.isValid() ? d : null;
+}
 
 interface Props {
   open: boolean;
@@ -29,8 +45,20 @@ interface FormValues {
   professionnelId: string;
   dateHeure: string;
   dureeMinutes: number;
-  supportId: string;
+  supportIds: string[];
   notes?: string;
+}
+
+/**
+ * Supports proposés à la sélection. Un support déjà rattaché au RDV mais retiré du catalogue depuis
+ * reste affiché (libellé explicite) pour ne pas apparaître comme un identifiant brut.
+ */
+export function optionsSupports(supports: SupportCommercial[], dejaRattaches: string[] = []) {
+  const options = supports.map((s) => ({ value: s.id, label: `${s.titre} (${s.nombreSlides} slides)` }));
+  for (const id of dejaRattaches) {
+    if (!supports.some((s) => s.id === id)) options.push({ value: id, label: 'Support retiré du catalogue' });
+  }
+  return options;
 }
 
 export function RdvDrawerForm({ open, onOpenChange, rdv, delegueId, onSuccess, prefill }: Props) {
@@ -55,15 +83,20 @@ export function RdvDrawerForm({ open, onOpenChange, rdv, delegueId, onSuccess, p
   const professionnelIdChoisi = Form.useWatch('professionnelId', form) ?? rdv?.professionnelId;
   const dateHeureChoisie = Form.useWatch('dateHeure', form);
   const professionnelSelectionne = professionnels.find((p) => p.id === professionnelIdChoisi) ?? null;
-  const jourChoisi = dateHeureChoisie ? jourSemaineDepuisDate(dayjs(dateHeureChoisie).format('YYYY-MM-DD')) : null;
+  const dateChoisie = lireDateHeure(dateHeureChoisie);
+  const jourChoisi = dateChoisie ? jourSemaineDepuisDate(dateChoisie.format('YYYY-MM-DD')) : null;
   const disponible = professionnelSelectionne && jourChoisi
     ? estDisponibleCeJour(professionnelSelectionne.joursConsultation, jourChoisi)
     : true;
 
   async function handleFinish(values: FormValues) {
-    // ProFormDateTimePicker soumet par défaut "YYYY-MM-DD HH:mm:ss" (espace) — le
-    // LocalDateTime du backend attend un séparateur 'T' (ISO_LOCAL_DATE_TIME).
-    const dateHeure = dayjs(values.dateHeure).format('YYYY-MM-DDTHH:mm:ss');
+    // Le LocalDateTime du backend attend ISO_LOCAL_DATE_TIME (séparateur 'T', sans fuseau).
+    const lue = lireDateHeure(values.dateHeure);
+    if (!lue) {
+      message.error('Date et heure invalides.');
+      return false;
+    }
+    const dateHeure = lue.format('YYYY-MM-DDTHH:mm:ss');
     // Le blocage strict (jours de consultation) ne s'applique qu'au délégué : un
     // manager/admin peut forcer une exception, le backend l'autorise via `forcer`.
     const forcer = !isDelegue;
@@ -72,7 +105,7 @@ export function RdvDrawerForm({ open, onOpenChange, rdv, delegueId, onSuccess, p
         await rdvService.update(rdv.id, {
           dateHeure,
           dureeMinutes: values.dureeMinutes,
-          supportId: values.supportId,
+          supportIds: values.supportIds,
           notes: values.notes,
           forcer,
         });
@@ -81,7 +114,7 @@ export function RdvDrawerForm({ open, onOpenChange, rdv, delegueId, onSuccess, p
         await rdvService.create({
           professionnelId: values.professionnelId,
           delegueId,
-          supportId: values.supportId,
+          supportIds: values.supportIds,
           dateHeure,
           dureeMinutes: values.dureeMinutes,
           notes: values.notes,
@@ -110,7 +143,7 @@ export function RdvDrawerForm({ open, onOpenChange, rdv, delegueId, onSuccess, p
               professionnelId: rdv.professionnelId,
               dateHeure: rdv.dateHeure,
               dureeMinutes: rdv.dureeMinutes,
-              supportId: rdv.supportId,
+              supportIds: rdv.supportIds,
               notes: rdv.notes,
             }
           : { dureeMinutes: 60, ...prefill }
@@ -153,7 +186,9 @@ export function RdvDrawerForm({ open, onOpenChange, rdv, delegueId, onSuccess, p
           {
             validator: async (_, value: string | undefined) => {
               if (!isDelegue || !value || !professionnelSelectionne) return;
-              const jour = jourSemaineDepuisDate(dayjs(value).format('YYYY-MM-DD'));
+              const lue = lireDateHeure(value);
+              if (!lue) return;
+              const jour = jourSemaineDepuisDate(lue.format('YYYY-MM-DD'));
               if (!estDisponibleCeJour(professionnelSelectionne.joursConsultation, jour)) {
                 throw new Error(
                   `Ce professionnel ne consulte pas ce jour-là (${formatJoursConsultation(professionnelSelectionne.joursConsultation)}).`,
@@ -181,13 +216,13 @@ export function RdvDrawerForm({ open, onOpenChange, rdv, delegueId, onSuccess, p
         fieldProps={{ step: 15 }}
       />
       <ProFormSelect
-        name="supportId"
-        label="Support commercial"
-        rules={[{ required: true, message: 'Un support est obligatoire.' }]}
-        options={supports.map((s) => ({
-          value: s.id,
-          label: `${s.titre} (${s.nombreSlides} slides)`,
-        }))}
+        name="supportIds"
+        label="Supports commerciaux"
+        mode="multiple"
+        tooltip="Sélectionnez un ou plusieurs supports à présenter, dans l'ordre de présentation."
+        rules={[{ required: true, type: 'array', min: 1, message: 'Sélectionnez au moins un support.' }]}
+        options={optionsSupports(supports, rdv?.supportIds)}
+        fieldProps={{ optionFilterProp: 'label', placeholder: 'Choisir un ou plusieurs supports' }}
       />
       <ProFormTextArea
         name="notes"

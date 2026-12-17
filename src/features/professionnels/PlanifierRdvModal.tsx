@@ -19,7 +19,7 @@ interface Props {
 interface FormValues {
   date: dayjs.Dayjs;
   dureeMinutes: number;
-  supportId: string;
+  supportIds: string[];
   notes?: string;
 }
 
@@ -52,7 +52,7 @@ export function PlanifierRdvModal({ open, professionnel, onClose, onSaved }: Pro
       await rdvService.create({
         professionnelId: professionnel.id,
         delegueId: user.id,
-        supportId: values.supportId,
+        supportIds: values.supportIds,
         // Le DatePicker fournit un dayjs local ; on formate en LocalDateTime ISO ('T',
         // sans fuseau) plutôt que toISOString() qui convertit en UTC (heure décalée).
         dateHeure: values.date.format('YYYY-MM-DDTHH:mm:ss'),
@@ -116,8 +116,18 @@ export function PlanifierRdvModal({ open, professionnel, onClose, onSaved }: Pro
         <Form.Item name="dureeMinutes" label="Durée (minutes)" rules={[{ required: true, message: 'Obligatoire.' }]}>
           <InputNumber style={{ width: '100%' }} min={5} step={5} />
         </Form.Item>
-        <Form.Item name="supportId" label="Support commercial" rules={[{ required: true, message: 'Obligatoire.' }]}>
-          <Select options={supports.map((s) => ({ value: s.id, label: s.titre }))} />
+        <Form.Item
+          name="supportIds"
+          label="Supports commerciaux"
+          tooltip="Un ou plusieurs supports à présenter, dans l'ordre de présentation."
+          rules={[{ required: true, type: 'array', min: 1, message: 'Sélectionnez au moins un support.' }]}
+        >
+          <Select
+            mode="multiple"
+            optionFilterProp="label"
+            placeholder="Choisir un ou plusieurs supports"
+            options={supports.map((s) => ({ value: s.id, label: s.titre }))}
+          />
         </Form.Item>
         <Form.Item name="notes" label="Notes">
           <Input.TextArea rows={2} />

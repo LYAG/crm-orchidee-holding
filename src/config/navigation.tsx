@@ -10,6 +10,7 @@ import {
   DeleteOutlined,
   EditOutlined,
   EnvironmentOutlined,
+  ExperimentOutlined,
   FileProtectOutlined,
   FileTextOutlined,
   GiftOutlined,
@@ -185,6 +186,12 @@ const allRoutes: MenuRoute[] = [
         roles: ['ADMIN', 'MANAGER'],
       },
       {
+        path: '/referentiels/produits',
+        name: 'Produits pharmaceutiques',
+        icon: <ExperimentOutlined />,
+        roles: ['ADMIN', 'MANAGER'],
+      },
+      {
         path: '/referentiels/types-mission',
         name: 'Types de mission',
         icon: <FileProtectOutlined />,
@@ -295,6 +302,7 @@ export const PAGE_TITLES: Record<string, string> = {
   '/referentiels/centres': 'Centres de santé',
   '/referentiels/specialites': 'Spécialités',
   '/referentiels/gestes': 'Gestes marketing',
+  '/referentiels/produits': 'Produits pharmaceutiques',
   '/referentiels/types-mission': 'Types de mission',
   '/referentiels/moyens-transport': 'Moyens de transport',
   '/parametres': 'Paramètres',

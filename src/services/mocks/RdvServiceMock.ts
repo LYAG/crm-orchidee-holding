@@ -5,6 +5,13 @@ import { rendezvous as mockRdv } from './data';
 
 const rendezvous: RendezVous[] = deepClone(mockRdv);
 
+/** Comme le backend : au moins un support, sans doublon, ordre conservé. */
+function supportsValides(supportIds: string[] | undefined): string[] {
+  const ids = [...new Set((supportIds ?? []).filter(Boolean))];
+  if (ids.length === 0) throw new Error('Sélectionnez au moins un support commercial à présenter.');
+  return ids;
+}
+
 export class RdvServiceMock implements RdvService {
   async getAll(filtres?: FiltresRdv): Promise<RendezVous[]> {
     await delay();
@@ -31,6 +38,7 @@ export class RdvServiceMock implements RdvService {
     const { forcer: _forcer, ...donneesRdv } = data;
     const rdv: RendezVous = {
       ...donneesRdv,
+      supportIds: supportsValides(donneesRdv.supportIds),
       id: generateId('rdv'),
       dateCreation: new Date().toISOString().split('T')[0],
       statut: RdvStatut.PLANIFIE,
@@ -45,6 +53,7 @@ export class RdvServiceMock implements RdvService {
     const idx = rendezvous.findIndex((r) => r.id === id);
     if (idx === -1) notFound('RendezVous', id);
     const { forcer: _forcer, ...donneesRdv } = data;
+    if (donneesRdv.supportIds) donneesRdv.supportIds = supportsValides(donneesRdv.supportIds);
     rendezvous[idx] = { ...rendezvous[idx], ...donneesRdv };
     return rendezvous[idx];
   }

@@ -229,6 +229,13 @@ export class ProfessionnelServiceReal implements ProfessionnelService {
     return this.getProfessionnelById(id);
   }
 
+  async updateProduits(id: string, produitIds: string[]): Promise<ProfessionnelSante> {
+    return apiFetch<ProfessionnelSante>(`/professionnels/${id}/produits`, {
+      method: 'PUT',
+      body: JSON.stringify({ produitIds }),
+    });
+  }
+
   async attribuerAuDelegue(professionnelId: string, delegueId: string): Promise<ProfessionnelSante> {
     return apiFetch<ProfessionnelSante>(`/professionnels/${professionnelId}/attribuer${qs({ delegueId })}`, {
       method: 'POST',
