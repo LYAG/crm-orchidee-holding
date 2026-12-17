@@ -61,7 +61,7 @@ const allRoutes: MenuRoute[] = [
   },
   {
     path: '/rdv',
-    name: 'Rendez-vous',
+    name: 'Planning Hebdo',
     icon: <CalendarOutlined />,
   },
   {
@@ -283,7 +283,7 @@ export function getMenuRoutes(role: UserRole, modules: PermissionModule[] = []) 
 export const PAGE_TITLES: Record<string, string> = {
   '/': 'Tableau de bord',
   '/professionnels': 'Professionnels de santé',
-  '/rdv': 'Rendez-vous',
+  '/rdv': 'Planning Hebdo',
   '/opportunites': 'Opportunités',
   '/supports': 'Supports commerciaux',
   '/ordres-mission': 'Ordres de mission',
