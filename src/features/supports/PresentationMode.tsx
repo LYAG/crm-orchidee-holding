@@ -61,6 +61,11 @@ export function PresentationMode({ support, rdvId, tempsMoyenParSlide }: Props) 
   const globalRef = useRef(0);
   const slideRef = useRef(0);
   const timingsRef = useRef<number[]>([]);
+  const confirmRef = useRef<{ destroy: () => void } | null>(null);
+  const quitteRef = useRef(false);
+
+  // La confirmation est une boîte statique : la fermer si la page est quittée autrement.
+  useEffect(() => () => confirmRef.current?.destroy(), []);
 
   // Chargement du PDF réel du support (une seule fois) — rendu page par page via pdf.js,
   // plus de contenu simulé : le nombre de pages fait foi (support.nombreSlides vient du
@@ -132,6 +137,9 @@ export function PresentationMode({ support, rdvId, tempsMoyenParSlide }: Props) 
   useEffect(() => {
     if (phase !== 'presenting' || pdfState !== 'ready') return;
     function onKey(e: KeyboardEvent) {
+      // Boîte de confirmation ouverte : le clavier lui appartient (pas de navigation
+      // entre pages ni de nouvelle confirmation en arrière-plan).
+      if (confirmRef.current || quitteRef.current) return;
       if (e.key === 'ArrowRight' || e.key === ' ') {
         e.preventDefault();
         handleNext();
@@ -190,15 +198,31 @@ export function PresentationMode({ support, rdvId, tempsMoyenParSlide }: Props) 
     setCurrentSlide((s) => s - 1);
   }
 
+  // Une seule confirmation à la fois : sans ce garde, chaque Échap ou clic empilait une
+  // nouvelle boîte (rendue hors de l'arbre React, donc toujours visible après la
+  // navigation) et il fallait cliquer « Quitter » autant de fois.
   function handleExitRequest() {
-    Modal.confirm({
+    if (confirmRef.current || quitteRef.current) return;
+    confirmRef.current = Modal.confirm({
       title: 'Quitter la présentation ?',
       content: 'La session en cours sera perdue.',
       okText: 'Quitter',
       okButtonProps: { danger: true },
       cancelText: 'Continuer',
-      onOk: () => router.back(),
+      onOk: quitter,
+      afterClose: () => {
+        confirmRef.current = null;
+      },
     });
+  }
+
+  function quitter() {
+    if (quitteRef.current) return;
+    quitteRef.current = true;
+    confirmRef.current?.destroy();
+    confirmRef.current = null;
+    if (window.history.length > 1) router.back();
+    else router.replace(rdvId ? '/rdv' : '/supports');
   }
 
   if (pdfState === 'loading') {
