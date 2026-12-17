@@ -84,6 +84,8 @@ export interface ProfessionnelService {
   deleteProfessionnel(id: string): Promise<void>;
   /** Verrouille la fiche pour le délégué (règle aDejaEuContact), appelé à la planification d'un RDV. */
   marquerContactEffectue(id: string): Promise<ProfessionnelSante>;
+  /** Remplace la liste des produits pharmaceutiques prescrits (vide = aucun). Ouvert à quiconque voit la fiche. */
+  updateProduits(id: string, produitIds: string[]): Promise<ProfessionnelSante>;
   attribuerAuDelegue(professionnelId: string, delegueId: string): Promise<ProfessionnelSante>;
   sAutoAttribuer(professionnelId: string, delegueId: string): Promise<ProfessionnelSante>;
 

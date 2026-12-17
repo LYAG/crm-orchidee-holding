@@ -30,6 +30,22 @@ export interface Specialite {
   actif: boolean;
 }
 
+// ─── Produit pharmaceutique (référentiel dynamique) ───────────────────────────
+
+/** Produit de l'entreprise, que les professionnels de santé peuvent prescrire. */
+export interface ProduitPharmaceutique {
+  id: string;
+  nom: string;
+  /** Dénomination commune internationale (molécule). */
+  dci?: string;
+  /** Forme et dosage, ex. « Comprimé 500 mg ». */
+  forme?: string;
+  description?: string;
+  actif: boolean;
+  /** Nombre de professionnels de santé qui le prescrivent (calculé par le backend). */
+  nombreProfessionnels: number;
+}
+
 // ─── Professionnel de santé ────────────────────────────────────────────────────
 // Entité unique : ce qui était historiquement appelé "Prospect" est en réalité
 // un professionnel de santé (médecin, sage-femme, infirmier, pharmacie…) suivi
@@ -126,6 +142,8 @@ export interface ProfessionnelSante {
   centreId: string;
   /** un professionnel peut avoir plusieurs spécialités (ex: CPN + SA) */
   specialiteIds: string[];
+  /** produits pharmaceutiques de l'entreprise prescrits par ce professionnel */
+  produitIds?: string[];
   /** plusieurs numéros possibles */
   telephones: string[];
   email?: string;

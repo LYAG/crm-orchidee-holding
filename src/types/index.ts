@@ -162,7 +162,8 @@ export interface RendezVous {
   id: string;
   professionnelId: string;
   delegueId: string;
-  supportId: string;
+  /** Supports commerciaux à présenter, dans l'ordre (au moins un). */
+  supportIds: string[];
   dateHeure: string;
   dureeMinutes: number;
   statut: RdvStatut;

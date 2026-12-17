@@ -9,6 +9,7 @@ import { DisponibilitesTab } from './DisponibilitesTab';
 import { GestesTab } from './GestesTab';
 import { HistoriqueRdvTab } from './HistoriqueRdvTab';
 import { InformationsTab } from './InformationsTab';
+import { ProduitsTab } from './ProduitsTab';
 
 const { Text } = Typography;
 
@@ -101,6 +102,20 @@ export function ProfessionnelDrawer({ open, professionnel, onClose, onChanged }:
             label: 'Disponibilités',
             children: (
               <DisponibilitesTab
+                professionnel={pro}
+                onSaved={(updated) => {
+                  setPro(updated);
+                  onChanged();
+                }}
+              />
+            ),
+          },
+          {
+            key: 'produits',
+            label: 'Produits',
+            children: (
+              <ProduitsTab
+                key={pro.id}
                 professionnel={pro}
                 onSaved={(updated) => {
                   setPro(updated);

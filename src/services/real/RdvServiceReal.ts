@@ -45,7 +45,7 @@ export class RdvServiceReal implements RdvService {
       body: JSON.stringify({
         professionnelId: merged.professionnelId,
         delegueId: merged.delegueId,
-        supportId: merged.supportId,
+        supportIds: merged.supportIds,
         dateHeure: versLocalDateTime(merged.dateHeure),
         dureeMinutes: merged.dureeMinutes,
         notes: merged.notes,

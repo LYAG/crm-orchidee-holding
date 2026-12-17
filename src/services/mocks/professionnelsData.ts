@@ -8,6 +8,7 @@ import {
   type JourTournee,
   JourSemaine,
   ModeJoursConsultation,
+  type ProduitPharmaceutique,
   type ProfessionnelSante,
   type Specialite,
   StatutProfessionnel,
@@ -156,7 +157,7 @@ export const gestesMarketing: GesteMarketing[] = [
 const baseProfessionnels: Array<Omit<ProfessionnelSante, 'statut' | 'categorie'>> = [
   {
     id: 'pro-1', nom: 'Kouassi', prenom: 'Affoué', titre: TitreProfessionnel.DR,
-    centreId: 'centre-1', specialiteIds: ['spe-cpn', 'spe-sa'], telephones: ['0708123456'],
+    centreId: 'centre-1', specialiteIds: ['spe-cpn', 'spe-sa'], produitIds: ['prod-orchidol', 'prod-fervit'], telephones: ['0708123456'],
     joursConsultation: { mode: ModeJoursConsultation.JOURS_EXPLICITES, jours: [JourSemaine.LUN, JourSemaine.MER, JourSemaine.JEU] },
     potentielCas: { min: 2, max: 3, unite: UniteCas.JOUR, typeCas: TypeCas.CAS },
     delegueId: 'delegue-1', actif: true, aDejaEuContact: true,
@@ -361,4 +362,14 @@ export const joursTournee: JourTournee[] = [
   { id: 'tournee-4', delegueId: 'delegue-1', jour: JourSemaine.JEU, centreIds: ['centre-2', 'centre-3'] },
   { id: 'tournee-5', delegueId: 'delegue-1', jour: JourSemaine.VEN, centreIds: ['centre-3'] },
   { id: 'tournee-6', delegueId: 'delegue-1', jour: JourSemaine.SAM, centreIds: ['centre-1'] },
+];
+
+// ─── Produits pharmaceutiques (référentiel) ───────────────────────────────────
+// nombreProfessionnels est recalculé par ProduitServiceMock à partir des fiches.
+
+export const produitsPharmaceutiques: ProduitPharmaceutique[] = [
+  { id: 'prod-orchidol', nom: 'Orchidol', dci: 'Paracétamol', forme: 'Comprimé 500 mg', actif: true, nombreProfessionnels: 0 },
+  { id: 'prod-fervit', nom: 'Fervit', dci: 'Fer + acide folique', forme: 'Gélule', description: 'Supplémentation de la femme enceinte.', actif: true, nombreProfessionnels: 0 },
+  { id: 'prod-amoxi', nom: 'Amoxi-OH', dci: 'Amoxicilline', forme: 'Suspension buvable 250 mg/5 ml', actif: true, nombreProfessionnels: 0 },
+  { id: 'prod-zincor', nom: 'Zincor', dci: 'Zinc', forme: 'Comprimé dispersible 20 mg', actif: false, nombreProfessionnels: 0 },
 ];

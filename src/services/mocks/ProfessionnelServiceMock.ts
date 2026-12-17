@@ -29,6 +29,7 @@ import { StatutDemandeValidation, StatutProfessionnel } from '@/types';
 import type { TypeDemandeValidation } from '@/types';
 import type { PageResponse } from '@/types/pagination';
 import { deepClone, delay, generateId, notFound, paginer } from './_utils';
+import { produitsMock } from './ProduitServiceMock';
 import {
   centres as mockCentres,
   gestesMarketing as mockGestesMarketing,
@@ -45,6 +46,11 @@ const centres: Centre[] = deepClone(mockCentres);
 const specialites: Specialite[] = deepClone(mockSpecialites);
 const gestesMarketing: GesteMarketing[] = deepClone(mockGestesMarketing);
 const professionnels: ProfessionnelSante[] = deepClone(mockProfessionnels);
+
+/** Fiches mockées en mémoire, partagées avec ProduitServiceMock (compteur de prescripteurs). */
+export function professionnelsMock(): ProfessionnelSante[] {
+  return professionnels;
+}
 const gestesRealises: GesteRealise[] = deepClone(mockGestesRealises);
 const joursTournee: JourTournee[] = deepClone(mockJoursTournee);
 const demandesValidation: DemandeValidation[] = [];
@@ -330,6 +336,22 @@ export class ProfessionnelServiceMock implements ProfessionnelService {
     const idx = professionnels.findIndex((p) => p.id === id);
     if (idx < 0) notFound('Professionnel de santé', id);
     professionnels[idx] = { ...professionnels[idx], aDejaEuContact: true };
+    return professionnels[idx];
+  }
+
+  async updateProduits(id: string, produitIds: string[]): Promise<ProfessionnelSante> {
+    await delay();
+    const idx = professionnels.findIndex((p) => p.id === id);
+    if (idx < 0) notFound('Professionnel de santé', id);
+    const dejaAssocies = professionnels[idx].produitIds ?? [];
+    for (const produitId of produitIds) {
+      const produit = produitsMock().find((p) => p.id === produitId);
+      if (!produit) throw new Error("Un des produits sélectionnés n'existe plus. Rechargez la page.");
+      if (!produit.actif && !dejaAssocies.includes(produitId)) {
+        throw new Error(`Le produit « ${produit.nom} » est désactivé et ne peut plus être ajouté.`);
+      }
+    }
+    professionnels[idx] = { ...professionnels[idx], produitIds: [...new Set(produitIds)] };
     return professionnels[idx];
   }
 

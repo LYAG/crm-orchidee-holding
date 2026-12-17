@@ -17,6 +17,7 @@ import type { ObjectifRdvService } from './api/ObjectifRdvService';
 import type { OpportuniteService } from './api/OpportuniteService';
 import type { OrdreMissionService } from './api/OrdreMissionService';
 import type { ProfessionnelService } from './api/ProfessionnelService';
+import type { ProduitService } from './api/ProduitService';
 import type { PurgeService } from './api/PurgeService';
 import type { QualificationService } from './api/QualificationService';
 import type { ReportingService } from './api/ReportingService';
@@ -40,6 +41,7 @@ function loadMocks() {
   const { ObjectifRdvServiceMock } = require('./mocks/ObjectifRdvServiceMock');
   const { OpportuniteServiceMock } = require('./mocks/OpportuniteServiceMock');
   const { ProfessionnelServiceMock } = require('./mocks/ProfessionnelServiceMock');
+  const { ProduitServiceMock } = require('./mocks/ProduitServiceMock');
   const { QualificationServiceMock } = require('./mocks/QualificationServiceMock');
   const { ReportingServiceMock } = require('./mocks/ReportingServiceMock');
   const { RdvServiceMock } = require('./mocks/RdvServiceMock');
@@ -59,6 +61,7 @@ function loadMocks() {
     qualificationService: new QualificationServiceMock() as QualificationService,
     opportuniteService: new OpportuniteServiceMock() as OpportuniteService,
     professionnelService: new ProfessionnelServiceMock() as ProfessionnelService,
+    produitService: new ProduitServiceMock() as ProduitService,
     reportingService: new ReportingServiceMock() as ReportingService,
     utilisateurService: new UtilisateurServiceMock() as UtilisateurService,
     zoneService: new ZoneServiceMock() as ZoneService,
@@ -78,6 +81,7 @@ function loadReal() {
   const { ObjectifRdvServiceReal } = require('./real/ObjectifRdvServiceReal');
   const { OpportuniteServiceReal } = require('./real/OpportuniteServiceReal');
   const { ProfessionnelServiceReal } = require('./real/ProfessionnelServiceReal');
+  const { ProduitServiceReal } = require('./real/ProduitServiceReal');
   const { QualificationServiceReal } = require('./real/QualificationServiceReal');
   const { ReportingServiceReal } = require('./real/ReportingServiceReal');
   const { RdvServiceReal } = require('./real/RdvServiceReal');
@@ -97,6 +101,7 @@ function loadReal() {
     qualificationService: new QualificationServiceReal() as QualificationService,
     opportuniteService: new OpportuniteServiceReal() as OpportuniteService,
     professionnelService: new ProfessionnelServiceReal() as ProfessionnelService,
+    produitService: new ProduitServiceReal() as ProduitService,
     reportingService: new ReportingServiceReal() as ReportingService,
     utilisateurService: new UtilisateurServiceReal() as UtilisateurService,
     zoneService: new ZoneServiceReal() as ZoneService,
@@ -118,6 +123,7 @@ export const supportService = services.supportService;
 export const qualificationService = services.qualificationService;
 export const opportuniteService = services.opportuniteService;
 export const professionnelService = services.professionnelService;
+export const produitService = services.produitService;
 export const reportingService = services.reportingService;
 export const utilisateurService = services.utilisateurService;
 export const zoneService = services.zoneService;
