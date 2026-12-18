@@ -123,6 +123,10 @@ export class ReportingServiceMock implements ReportingService {
       (h) => h.statutAvant === StatutProfessionnel.T2 && h.statutApres === StatutProfessionnel.T3,
     ).length;
 
+    const conversionsT1VersSt = historiqueChangementsStatut.filter(
+      (h) => h.statutAvant === StatutProfessionnel.T1 && h.statutApres === StatutProfessionnel.ST,
+    ).length;
+
     const delegueIds = utilisateurs.filter((u) => u.role === 'DELEGUE').map((u) => u.id);
     const topDelegues: TopDelegue[] = (
       await Promise.all(
@@ -150,6 +154,7 @@ export class ReportingServiceMock implements ReportingService {
       rdvTotal,
       conversionsT3VersT2,
       conversionsT2VersT3,
+      conversionsT1VersSt,
       topDelegues,
     };
   }

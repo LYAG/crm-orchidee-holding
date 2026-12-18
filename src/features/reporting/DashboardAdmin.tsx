@@ -8,7 +8,6 @@ import {
   CheckCircleOutlined,
   RiseOutlined,
   SettingOutlined,
-  SwapOutlined,
   TeamOutlined,
   TrophyOutlined,
   UserOutlined,
@@ -261,24 +260,14 @@ export function DashboardAdmin({ user }: Props) {
             {loading ? (
               <Skeleton active paragraph={{ rows: 1 }} />
             ) : (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', gap: 12 }}>
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: 30, fontWeight: 700, color: '#1F5FA8', lineHeight: 1 }}>
-                    {kpi?.conversionsT3VersT2 ?? 0}
-                  </div>
-                  <Text type="secondary" style={{ fontSize: 12, marginTop: 6, display: 'block' }}>
-                    T3 → T2
-                  </Text>
+              // Seule la conversion T1 → ST est suivie pour l'instant (T3 ↔ T2 retirés à la demande).
+              <div style={{ textAlign: 'center' }}>
+                <div style={{ fontSize: 30, fontWeight: 700, color: '#1F5FA8', lineHeight: 1 }}>
+                  {kpi?.conversionsT1VersSt ?? 0}
                 </div>
-                <SwapOutlined style={{ fontSize: 18, color: '#627A74' }} />
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: 30, fontWeight: 700, color: '#A84A00', lineHeight: 1 }}>
-                    {kpi?.conversionsT2VersT3 ?? 0}
-                  </div>
-                  <Text type="secondary" style={{ fontSize: 12, marginTop: 6, display: 'block' }}>
-                    T2 → T3
-                  </Text>
-                </div>
+                <Text type="secondary" style={{ fontSize: 12, marginTop: 6, display: 'block' }}>
+                  T1 → ST
+                </Text>
               </div>
             )}
           </ProCard>
