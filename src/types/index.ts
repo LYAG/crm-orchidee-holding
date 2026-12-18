@@ -345,6 +345,8 @@ export interface KpiAdmin {
   rdvTotal: number;
   conversionsT3VersT2: number;
   conversionsT2VersT3: number;
+  /** Conversions T1 → ST (toutes périodes) — seules affichées pour l'instant sur le tableau de bord. */
+  conversionsT1VersSt: number;
   topDelegues: TopDelegue[];
 }
 
