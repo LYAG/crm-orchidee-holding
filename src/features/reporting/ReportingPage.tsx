@@ -183,17 +183,14 @@ export function ReportingPage() {
   async function load() {
     setLoading(true);
     try {
-      const allProfessionnels = await professionnelService.getProfessionnels({
+      // Périmètre du manager appliqué côté serveur : son équipe, plus les fiches non affectées
+      // de ses zones, exclues ici car elles ne relèvent pas de l'activité de l'équipe.
+      const visibles = await professionnelService.getProfessionnels({
         zoneId: zoneEffectiveId,
         delegueId: filterDelegueId,
       });
-
-      const filtered =
-        currentUser.role === UserRole.MANAGER
-          ? allProfessionnels.filter(
-              (p) => p.delegueId && delegues.some((d) => d.id === p.delegueId),
-            )
-          : allProfessionnels;
+      const professionnels =
+        currentUser.role === UserRole.MANAGER ? visibles.filter((p) => p.delegueId) : visibles;
 
       const allRdv = await rdvService.getAll({
         delegueId:
@@ -203,7 +200,7 @@ export function ReportingPage() {
         dateFin: dateRange?.[1].format('YYYY-MM-DD'),
       });
 
-      const professionnelRows: ProfessionnelRow[] = filtered.map((p) => {
+      const professionnelRows: ProfessionnelRow[] = professionnels.map((p) => {
         const pRdv = allRdv.filter((r) => r.professionnelId === p.id);
         const realises = pRdv.filter((r) => r.statut === RdvStatut.REALISE);
         const qualifies = realises.filter((r) => r.qualifie);
@@ -217,7 +214,7 @@ export function ReportingPage() {
 
       setRows(professionnelRows);
       setSummaryStats({
-        totalProfessionnels: filtered.length,
+        totalProfessionnels: professionnels.length,
         totalRdv: allRdv.length,
         rdvRealises: allRdv.filter((r) => r.statut === RdvStatut.REALISE).length,
       });
@@ -509,18 +506,21 @@ export function ReportingPage() {
     <PageContainer
       title="Reporting équipe"
       extra={
-        <Button
-          type="primary"
-          icon={<DownloadOutlined />}
-          loading={exporting}
-          onClick={handleExport}
-        >
-          Exporter en CSV
-        </Button>
+        // GET /reporting/export-csv est réservé à l'ADMIN côté backend.
+        isAdmin && (
+          <Button
+            type="primary"
+            icon={<DownloadOutlined />}
+            loading={exporting}
+            onClick={handleExport}
+          >
+            Exporter en CSV
+          </Button>
+        )
       }
     >
       <Tabs
-        defaultActiveKey="prospects"
+        defaultActiveKey="professionnels"
         items={[
           { key: 'professionnels', label: 'Professionnels', children: professionnelsTab },
           { key: 'suivi', label: 'Suivi Professionnels', children: <SuiviProfessionnelsTab /> },
