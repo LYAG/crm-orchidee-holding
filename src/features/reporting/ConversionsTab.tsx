@@ -71,7 +71,12 @@ export function ConversionsTab() {
   function handleImprimer() {
     imprimerRapport(
       `Objectifs de conversion — ${periode.format('MMMM YYYY')}`,
-      construireCorpsImpression(periode, progression, objectif)
+      construireCorpsImpression(periode, progression, objectif),
+      {
+        ecran: 'Reporting équipe — Objectifs de conversion',
+        filtres: `Mois : ${periode.format('MMMM YYYY')}`,
+        nbLignes: progression.length,
+      },
     );
   }
 

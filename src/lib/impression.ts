@@ -3,6 +3,8 @@
 // usage). Un seul gabarit partagé : toute nouvelle fonctionnalité d'impression doit passer par
 // `envelopperDocumentImprimable` plutôt que de redéfinir son propre en-tête/pied de page.
 //
+import { tracerExport } from '@/lib/audit';
+
 const LOGO_SRC = '/images/logo-orchidee-holding.png';
 
 const ENTETE_HTML = `
@@ -38,10 +40,35 @@ export function escapeHtml(texte: string): string {
  * document reste compréhensible une fois détaché de l'écran qui l'a produit (voir chaque table
  * du module Reporting équipe, filtrable). Les filtres à valeur vide/undefined sont omis.
  */
-export function construireLigneFiltres(filtres: { label: string; valeur: string | undefined }[]): string {
-  const actifs = filtres.filter((f): f is { label: string; valeur: string } => !!f.valeur);
+export function construireLigneFiltres(filtres: FiltreImprime[]): string {
+  const actifs = filtresActifs(filtres);
   if (actifs.length === 0) return 'Aucun filtre appliqué.';
   return actifs.map((f) => `${f.label} : ${escapeHtml(f.valeur)}`).join(' · ');
+}
+
+export interface FiltreImprime {
+  label: string;
+  valeur: string | undefined;
+}
+
+function filtresActifs(filtres: FiltreImprime[]): { label: string; valeur: string }[] {
+  return filtres.filter((f): f is { label: string; valeur: string } => !!f.valeur);
+}
+
+/** Même résumé que construireLigneFiltres, en texte brut, pour le journal d'audit. */
+export function decrireFiltres(filtres: FiltreImprime[]): string | undefined {
+  const actifs = filtresActifs(filtres);
+  return actifs.length === 0 ? undefined : actifs.map((f) => `${f.label} : ${f.valeur}`).join(' · ');
+}
+
+/** Ce que le journal d'audit retient d'une impression (voir src/lib/audit.ts). */
+export interface AuditImpression {
+  /** Écran ou rapport imprimé ; par défaut le titre du document. */
+  ecran?: string;
+  /** Filtres actifs en texte brut (voir decrireFiltres). */
+  filtres?: string;
+  /** Nombre de lignes de données imprimées. */
+  nbLignes: number;
 }
 
 /** Tableau HTML générique (style commun) pour les rapports imprimés à partir de données déjà formatées en chaînes. */
@@ -70,13 +97,17 @@ export function construireTableauHtml(entetes: string[], lignes: (string | numbe
  * Ouvre un onglet séparé avec le rapport (en-tête/pied de page standard + corps fourni) et lance
  * directement le dialogue d'impression du navigateur — couvre à la fois l'impression physique et
  * le téléchargement PDF ("Enregistrer en PDF" comme imprimante), sans dépendance PDF dédiée.
+ *
+ * `audit` est obligatoire : chaque impression est inscrite au journal d'audit (format PDF), une
+ * fois l'onglet ouvert — pas avant, pour ne pas faire bloquer l'onglet par le navigateur.
  */
-export function imprimerRapport(titre: string, corpsHtml: string): void {
+export function imprimerRapport(titre: string, corpsHtml: string, audit: AuditImpression): void {
   const fenetre = window.open('', '_blank');
   if (!fenetre) return;
   fenetre.document.write(envelopperDocumentImprimable(titre, corpsHtml));
   fenetre.document.close();
   fenetre.onload = () => fenetre.print();
+  void tracerExport({ ecran: audit.ecran ?? titre, format: 'PDF', filtres: audit.filtres, nbLignes: audit.nbLignes });
 }
 
 /**

@@ -6,7 +6,13 @@ import { Col, DatePicker, Progress, Row, Select, Skeleton, Table, Tag, Typograph
 import dayjs, { type Dayjs } from 'dayjs';
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { construireLigneFiltres, construireTableauHtml, imprimerRapport } from '@/lib/impression';
+import {
+  construireLigneFiltres,
+  construireTableauHtml,
+  decrireFiltres,
+  imprimerRapport,
+  type FiltreImprime,
+} from '@/lib/impression';
 import { supportService, utilisateurService } from '@/services';
 import { UserRole } from '@/lib/constants';
 import type {
@@ -148,14 +154,15 @@ export function PresentationsTab() {
   }, [journal, syntheseDelegues]);
 
   function handleImprimer() {
-    const resumeFiltres = construireLigneFiltres([
+    const filtresImprimes: FiltreImprime[] = [
       { label: 'Délégué', valeur: delegues.find((d) => d.id === delegueIdEffectif) ? `${delegues.find((d) => d.id === delegueIdEffectif)!.prenom} ${delegues.find((d) => d.id === delegueIdEffectif)!.nom}` : undefined },
       { label: 'Support', valeur: supports.find((s) => s.id === filterSupportId)?.titre },
       {
         label: 'Période',
         valeur: dateRange ? `${dateRange[0].format('DD/MM/YYYY')} — ${dateRange[1].format('DD/MM/YYYY')}` : undefined,
       },
-    ]);
+    ];
+    const resumeFiltres = construireLigneFiltres(filtresImprimes);
     const entetes = ['Date', 'Délégué', 'Professionnel', 'Support', 'Durée', 'Minimum', 'Statut'];
     const lignes = journal.map((j) => [
       dayjs(j.datePresentation).format('DD/MM/YYYY HH:mm'),
@@ -177,7 +184,11 @@ export function PresentationsTab() {
       </p>
       ${construireTableauHtml(entetes, lignes)}
     `;
-    imprimerRapport('Suivi des présentations', corps);
+    imprimerRapport('Suivi des présentations', corps, {
+      ecran: 'Reporting équipe — Suivi des présentations',
+      filtres: decrireFiltres(filtresImprimes),
+      nbLignes: lignes.length,
+    });
   }
 
   const colonnesDelegues = [

@@ -7,7 +7,13 @@ import dayjs, { type Dayjs } from 'dayjs';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { UserRole } from '@/lib/constants';
-import { construireLigneFiltres, construireTableauHtml, imprimerRapport } from '@/lib/impression';
+import {
+  construireLigneFiltres,
+  construireTableauHtml,
+  decrireFiltres,
+  imprimerRapport,
+  type FiltreImprime,
+} from '@/lib/impression';
 import { qualificationService, utilisateurService } from '@/services';
 import type { FicheMensuelleProfessionnel, Utilisateur } from '@/types';
 
@@ -76,10 +82,11 @@ export function FicheMensuelleTab() {
 
   function handleImprimer() {
     const delegueNom = delegues.find((d) => d.id === delegueId);
-    const resumeFiltres = construireLigneFiltres([
+    const filtresImprimes: FiltreImprime[] = [
       { label: 'Délégué', valeur: delegueNom ? `${delegueNom.prenom} ${delegueNom.nom}` : peutChoisirDelegue ? undefined : `${currentUser.prenom} ${currentUser.nom}` },
       { label: 'Mois', valeur: mois.format('MMMM YYYY') },
-    ]);
+    ];
+    const resumeFiltres = construireLigneFiltres(filtresImprimes);
     const entetes = [
       'Professionnel',
       'Centre',
@@ -113,7 +120,11 @@ export function FicheMensuelleTab() {
       </p>
       ${construireTableauHtml(entetes, corpsLignes)}
     `;
-    imprimerRapport('Planning Mensuel — Fiche de Suivi', corps);
+    imprimerRapport('Planning Mensuel — Fiche de Suivi', corps, {
+      ecran: 'Reporting équipe — Planning mensuel',
+      filtres: decrireFiltres(filtresImprimes),
+      nbLignes: corpsLignes.length,
+    });
   }
 
   return (

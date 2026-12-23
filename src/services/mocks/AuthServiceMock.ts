@@ -2,6 +2,7 @@ import type { AuthService, InvitationInfo } from '@/services/api/AuthService';
 import type { Utilisateur } from '@/types';
 import { mockCredentials, utilisateurs } from './data';
 import { delay } from './_utils';
+import { tracerConnexionMock } from './AuditServiceMock';
 import { annulerInvitationsMock, invitationsMock } from './invitations';
 
 const LIEN_INVALIDE =
@@ -13,14 +14,18 @@ export class AuthServiceMock implements AuthService {
   async login(email: string, password: string): Promise<Utilisateur> {
     await delay();
     const expectedPassword = mockCredentials[email];
+    const connu = utilisateurs.find((u) => u.email === email) ?? null;
     if (!expectedPassword || expectedPassword !== password) {
+      tracerConnexionMock(email, connu, connu ? 'Mot de passe incorrect' : 'Email inconnu');
       throw new Error('Email ou mot de passe incorrect.');
     }
-    const user = utilisateurs.find((u) => u.email === email);
+    const user = connu;
     if (!user) throw new Error('Utilisateur introuvable.');
     if (user.actif === false) {
+      tracerConnexionMock(email, user, 'Compte désactivé');
       throw new Error('Ce compte est désactivé. Contactez votre administrateur.');
     }
+    tracerConnexionMock(email, user);
     if (typeof sessionStorage !== 'undefined') {
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
     }

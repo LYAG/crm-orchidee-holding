@@ -64,7 +64,11 @@ export function ObjectifsRdvTab() {
   const aucunObjectifFixe = !loading && progression.length > 0 && progression.every((p) => p.objectif === 0);
 
   function handleImprimer() {
-    imprimerRapport(`Objectifs de RDV — ${periode.format('MMMM YYYY')}`, construireCorpsImpression(periode, progression));
+    imprimerRapport(`Objectifs de RDV — ${periode.format('MMMM YYYY')}`, construireCorpsImpression(periode, progression), {
+      ecran: 'Reporting équipe — Objectifs de RDV',
+      filtres: `Mois : ${periode.format('MMMM YYYY')}`,
+      nbLignes: progression.length,
+    });
   }
 
   return (
