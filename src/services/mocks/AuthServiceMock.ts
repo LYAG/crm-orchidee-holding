@@ -18,6 +18,9 @@ export class AuthServiceMock implements AuthService {
     }
     const user = utilisateurs.find((u) => u.email === email);
     if (!user) throw new Error('Utilisateur introuvable.');
+    if (user.actif === false) {
+      throw new Error('Ce compte est désactivé. Contactez votre administrateur.');
+    }
     if (typeof sessionStorage !== 'undefined') {
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
     }

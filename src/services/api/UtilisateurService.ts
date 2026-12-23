@@ -34,6 +34,8 @@ export interface UtilisateurService {
   create(data: CreateUtilisateurDto): Promise<CreateUtilisateurResult>;
   update(id: string, data: UpdateUtilisateurDto): Promise<Utilisateur>;
   delete(id: string): Promise<void>;
+  /** Désactive (connexion refusée) ou réactive un compte. */
+  changerActif(id: string, actif: boolean): Promise<Utilisateur>;
   /** Régénère un nouveau mot de passe temporaire pour un utilisateur existant. */
   regenererMotDePasse(id: string): Promise<string>;
   /** Envoie un nouveau lien de création de mot de passe (les précédents sont annulés). */

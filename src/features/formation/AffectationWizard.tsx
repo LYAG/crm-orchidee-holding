@@ -192,7 +192,7 @@ export function AffectationWizard({ open, contenu, onClose, onDone }: Props) {
           </Form.Item>
           {cible === 'DELEGUES' && (
             <Form.Item name="delegueIds" label="Délégués" rules={[{ required: etape === 1, message: 'Sélectionnez au moins un délégué.' }]}>
-              <Select mode="multiple" showSearch optionFilterProp="label" placeholder="Choisir un ou plusieurs délégués" options={delegues.map((d) => ({ value: d.id, label: `${d.prenom} ${d.nom}` }))} />
+              <Select mode="multiple" showSearch optionFilterProp="label" placeholder="Choisir un ou plusieurs délégués" options={delegues.filter((d) => d.actif !== false).map((d) => ({ value: d.id, label: `${d.prenom} ${d.nom}` }))} />
             </Form.Item>
           )}
           {cible === 'EQUIPE' &&

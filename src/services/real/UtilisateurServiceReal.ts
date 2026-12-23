@@ -59,6 +59,10 @@ export class UtilisateurServiceReal implements UtilisateurService {
     await apiFetch<void>(`/utilisateurs/${id}`, { method: 'DELETE' });
   }
 
+  async changerActif(id: string, actif: boolean): Promise<Utilisateur> {
+    return apiFetch<Utilisateur>(`/utilisateurs/${id}/actif?actif=${actif}`, { method: 'PUT' });
+  }
+
   async regenererMotDePasse(id: string): Promise<string> {
     const { motDePasseGenere } = await apiFetch<MotDePasseGenereResponse>(
       `/utilisateurs/${id}/regenerer-mot-de-passe`,

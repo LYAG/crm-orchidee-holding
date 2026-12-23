@@ -95,7 +95,7 @@ export function NouvelleOpportuniteDrawer({ open, onOpenChange, onSuccess }: Pro
           label="Délégué responsable"
           rules={[{ required: true }]}
           onChange={(v) => setSelectedDelegueId(v as string)}
-          options={delegues.map((d) => ({
+          options={delegues.filter((d) => d.actif !== false).map((d) => ({
             value: d.id,
             label: `${d.prenom} ${d.nom}`,
           }))}

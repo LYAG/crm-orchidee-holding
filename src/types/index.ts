@@ -26,6 +26,8 @@ export interface Utilisateur {
   zoneIds?: string[];
   /** DELEGUE uniquement */
   managerId?: string;
+  /** false = compte désactivé (connexion refusée) ; absent = actif. */
+  actif?: boolean;
 }
 
 // ─── Support commercial ───────────────────────────────────────────────────────
@@ -162,6 +164,8 @@ export interface RendezVous {
   id: string;
   professionnelId: string;
   delegueId: string;
+  /** Délégué qui a tenu ce RDV passé, si le portefeuille a été transféré depuis. */
+  delegueOrigineId?: string | null;
   /** Supports commerciaux à présenter, dans l'ordre (au moins un). */
   supportIds: string[];
   dateHeure: string;
