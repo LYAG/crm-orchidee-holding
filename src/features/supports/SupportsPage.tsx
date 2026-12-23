@@ -13,6 +13,8 @@ import { PageContainer } from '@ant-design/pro-components';
 import { App, Button, Col, Empty, Modal, Row, Skeleton, Tag, Typography } from 'antd';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useAuth } from '@/hooks/useAuth';
+import { UserRole } from '@/lib/constants';
 import { supportService } from '@/services';
 import { ImportSupportModal } from './ImportSupportModal';
 import type { ParametresApp, SupportCommercial } from '@/types';
@@ -48,7 +50,8 @@ function SupportCard({
 }: {
   support: SupportCommercial;
   dureeMin: number;
-  onDelete: (id: string) => void;
+  /** Absent = suppression non autorisée (bouton masqué). */
+  onDelete?: (id: string) => void;
 }) {
   const cfg = TYPE_CONFIG[support.type];
   const dateVersion = new Date(support.dateVersion).toLocaleDateString('fr-FR', {
@@ -199,15 +202,18 @@ function SupportCard({
               </Button>
             </Link>
           </Col>
-          <Col>
-            <Button
-              danger
-              type="default"
-              icon={<DeleteOutlined />}
-              style={{ borderRadius: 8 }}
-              onClick={() => onDelete(support.id)}
-            />
-          </Col>
+          {onDelete && (
+            <Col>
+              <Button
+                danger
+                type="default"
+                icon={<DeleteOutlined />}
+                aria-label="Supprimer le support"
+                style={{ borderRadius: 8 }}
+                onClick={() => onDelete(support.id)}
+              />
+            </Col>
+          )}
         </Row>
       </div>
     </div>
@@ -215,6 +221,9 @@ function SupportCard({
 }
 
 export function SupportsPage() {
+  const { user } = useAuth();
+  // Import et suppression sont réservés à l'ADMIN côté backend (SupportCommercialController).
+  const isAdmin = user?.role === UserRole.ADMIN;
   const { message } = App.useApp();
   const [supports, setSupports] = useState<SupportCommercial[]>([]);
   const [parametres, setParametres] = useState<ParametresApp>({ tempsMoyenParSlide: 120 });
@@ -274,13 +283,15 @@ export function SupportsPage() {
         </Tag>
       }
       extra={
-        <Button
-          type="primary"
-          icon={<UploadOutlined />}
-          onClick={() => setImportOpen(true)}
-        >
-          Importer un support
-        </Button>
+        isAdmin && (
+          <Button
+            type="primary"
+            icon={<UploadOutlined />}
+            onClick={() => setImportOpen(true)}
+          >
+            Importer un support
+          </Button>
+        )
       }
     >
       {loading ? (
@@ -319,7 +330,7 @@ export function SupportsPage() {
               <SupportCard
                 support={s}
                 dureeMin={s.nombreSlides * parametres.tempsMoyenParSlide}
-                onDelete={handleDelete}
+                onDelete={isAdmin ? handleDelete : undefined}
               />
             </Col>
           ))}
