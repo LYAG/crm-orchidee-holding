@@ -266,8 +266,8 @@ export function SuiviProfessionnelsTab() {
 
   function handleImprimerTopGestes() {
     imprimerTableauSuivi(
-      'Top 5 des gestes utilisés',
-      ['Geste', 'Nombre', 'Coût cumulé'],
+      'Top 5 des actions marketing',
+      ['Action marketing', 'Nombre', 'Coût cumulé'],
       topGestes.map((r) => [r.libelle, r.nb, formatFcfa(r.cout)])
     );
   }
@@ -289,7 +289,7 @@ export function SuiviProfessionnelsTab() {
   function handleImprimerRatio() {
     imprimerTableauSuivi(
       'Investissement vs activité par professionnel',
-      ['Professionnel', 'Centre', 'Coût gestes', 'RDV réalisés', 'Coût / RDV réalisé', 'Potentiel'],
+      ['Professionnel', 'Centre', 'Coût actions marketing', 'RDV réalisés', 'Coût / RDV réalisé', 'Potentiel'],
       ratioParProfessionnel.map((r) => [
         `${r.professionnel.titre ? r.professionnel.titre + ' ' : ''}${r.professionnel.nom} ${r.professionnel.prenom ?? ''}`.trim(),
         r.centreNom,
@@ -327,7 +327,7 @@ export function SuiviProfessionnelsTab() {
           <MiniKpi loading={loading} icon={<TeamOutlined />} label="Professionnels suivis" value={professionnelsScope.length} accent="#1F5FA8" bg="#EAF1FA" />
         </Col>
         <Col xs={24} sm={12} md={6}>
-          <MiniKpi loading={loading} icon={<DollarOutlined />} label="Investissement gestes" value={formatFcfa(coutTotalFcfa)} accent="#A84A00" bg="#FCF1E3" />
+          <MiniKpi loading={loading} icon={<DollarOutlined />} label="Investissement actions marketing" value={formatFcfa(coutTotalFcfa)} accent="#A84A00" bg="#FCF1E3" />
         </Col>
         <Col xs={24} sm={12} md={6}>
           <MiniKpi loading={loading} icon={<RiseOutlined />} label="Coût moyen / professionnel" value={formatFcfa(coutMoyenParProfessionnel)} accent="#6B3FA0" bg="#F1ECF8" />
@@ -370,7 +370,7 @@ export function SuiviProfessionnelsTab() {
         {/* Top gestes */}
         <Col xs={24} lg={12}>
           <ProCard
-            title="Top 5 des gestes utilisés"
+            title="Top 5 des actions marketing"
             bordered
             style={{ borderRadius: 12, height: '100%' }}
             extra={
@@ -384,7 +384,7 @@ export function SuiviProfessionnelsTab() {
               dataSource={topGestes}
               rowKey="libelle"
               columns={[
-                { title: 'Geste', dataIndex: 'libelle' },
+                { title: 'Action marketing', dataIndex: 'libelle' },
                 { title: 'Nombre', dataIndex: 'nb' },
                 { title: 'Coût cumulé', render: (_, r) => formatFcfa(r.cout) },
               ]}
@@ -466,7 +466,7 @@ export function SuiviProfessionnelsTab() {
                   ),
                 },
                 { title: 'Centre', dataIndex: 'centreNom' },
-                { title: 'Coût gestes', render: (_, r) => formatFcfa(r.coutPro) },
+                { title: 'Coût actions marketing', render: (_, r) => formatFcfa(r.coutPro) },
                 { title: 'RDV réalisés', dataIndex: 'rdvRealises' },
                 {
                   title: 'Coût / RDV réalisé',

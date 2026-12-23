@@ -184,7 +184,7 @@ export class ProfessionnelServiceMock implements ProfessionnelService {
   async updateGesteMarketing(id: string, data: UpdateGesteMarketingDto): Promise<GesteMarketing> {
     await delay();
     const idx = gestesMarketing.findIndex((g) => g.id === id);
-    if (idx < 0) notFound('Geste marketing', id);
+    if (idx < 0) notFound('Action marketing', id);
     gestesMarketing[idx] = { ...gestesMarketing[idx], ...data };
     return gestesMarketing[idx];
   }
@@ -192,7 +192,7 @@ export class ProfessionnelServiceMock implements ProfessionnelService {
   async deleteGesteMarketing(id: string): Promise<void> {
     await delay();
     const idx = gestesMarketing.findIndex((g) => g.id === id);
-    if (idx < 0) notFound('Geste marketing', id);
+    if (idx < 0) notFound('Action marketing', id);
     gestesMarketing.splice(idx, 1);
   }
 

@@ -532,7 +532,7 @@ export function ImportWizard() {
             <Descriptions.Item label="Doublons">{rapport.doublons}</Descriptions.Item>
             <Descriptions.Item label="Centres à créer">{rapport.centresACreer}</Descriptions.Item>
             <Descriptions.Item label="Spécialités inconnues">{rapport.specialitesInconnues}</Descriptions.Item>
-            <Descriptions.Item label="Gestes inconnus">{rapport.gestesInconnus}</Descriptions.Item>
+            <Descriptions.Item label="Actions marketing inconnues">{rapport.gestesInconnus}</Descriptions.Item>
             <Descriptions.Item label="Potentiel non reconnu">{rapport.casNonParsables}</Descriptions.Item>
             <Descriptions.Item label="Jours non reconnus">{rapport.joursNonParsables}</Descriptions.Item>
             <Descriptions.Item label="Total lignes">{lignes.length}</Descriptions.Item>

@@ -258,7 +258,7 @@ export function ProfessionnelsPage() {
       render: (_, p) => <span style={{ fontSize: 12 }}>{formatPotentielCas(p.potentielCas)}</span>,
     },
     {
-      title: 'Dernier geste',
+      title: 'Dernière action marketing',
       dataIndex: 'dernierGeste',
       search: false,
       render: (_, p) => {

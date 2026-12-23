@@ -126,7 +126,7 @@ export function ProfessionnelDrawer({ open, professionnel, onClose, onChanged }:
           },
           {
             key: 'gestes',
-            label: 'Gestes marketing',
+            label: 'Actions marketing',
             children: <GestesTab professionnelId={pro.id} />,
           },
           {

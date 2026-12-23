@@ -57,7 +57,7 @@ export function EnregistrerGesteModal({ open, professionnelId, onClose, onSaved 
         coutFcfa: values.coutFcfa,
         commentaire: values.commentaire,
       });
-      message.success('Geste enregistré.');
+      message.success('Action marketing enregistrée.');
       onSaved();
       onClose();
     } catch (err) {
@@ -69,7 +69,7 @@ export function EnregistrerGesteModal({ open, professionnelId, onClose, onSaved 
 
   return (
     <Modal
-      title="Enregistrer un geste"
+      title="Enregistrer une action marketing"
       open={open}
       onCancel={onClose}
       onOk={handleOk}
@@ -79,7 +79,7 @@ export function EnregistrerGesteModal({ open, professionnelId, onClose, onSaved 
       destroyOnClose
     >
       <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
-        <Form.Item name="gesteMarketingId" label="Geste" rules={[{ required: true, message: 'Obligatoire.' }]}>
+        <Form.Item name="gesteMarketingId" label="Action marketing" rules={[{ required: true, message: 'Obligatoire.' }]}>
           <Select
             onChange={handleGesteChange}
             options={gestes.map((g) => ({

@@ -29,11 +29,11 @@ export function GestesTab({ professionnelId }: Props) {
   return (
     <div>
       <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalOpen(true)} style={{ marginBottom: 20 }}>
-        Enregistrer un geste
+        Enregistrer une action marketing
       </Button>
 
       {gestesRealises.length === 0 ? (
-        <Empty description="Aucun geste enregistré" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        <Empty description="Aucune action marketing enregistrée" image={Empty.PRESENTED_IMAGE_SIMPLE} />
       ) : (
         <Timeline
           items={gestesRealises.map((g) => {
