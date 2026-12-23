@@ -92,6 +92,14 @@ export class UtilisateurServiceMock implements UtilisateurService {
     utilisateurs.splice(idx, 1);
   }
 
+  async changerActif(id: string, actif: boolean): Promise<Utilisateur> {
+    await delay();
+    const user = utilisateurs.find((u) => u.id === id);
+    if (!user) notFound('Utilisateur', id);
+    user.actif = actif;
+    return { ...user };
+  }
+
   async regenererMotDePasse(id: string): Promise<string> {
     await delay();
     const user = utilisateurs.find((u) => u.id === id);

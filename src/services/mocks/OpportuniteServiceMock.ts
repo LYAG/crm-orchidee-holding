@@ -7,6 +7,8 @@ import { opportunites as mockOpportunites } from './data';
 import { ProfessionnelServiceMock } from './ProfessionnelServiceMock';
 
 const opportunites: Opportunite[] = deepClone(mockOpportunites);
+/** Exporté pour TransfertPortefeuilleServiceMock, qui change le délégué de ces éléments. */
+export { opportunites as opportunitesMock };
 const professionnelService = new ProfessionnelServiceMock();
 
 export class OpportuniteServiceMock implements OpportuniteService {

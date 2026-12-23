@@ -4,6 +4,8 @@ import { deepClone, delay, generateId, notFound } from './_utils';
 import { rendezvous as mockRdv } from './data';
 
 const rendezvous: RendezVous[] = deepClone(mockRdv);
+/** Exporté pour TransfertPortefeuilleServiceMock, qui change le délégué de ces éléments. */
+export { rendezvous as rendezvousMock };
 
 /** Comme le backend : au moins un support, sans doublon, ordre conservé. */
 function supportsValides(supportIds: string[] | undefined): string[] {

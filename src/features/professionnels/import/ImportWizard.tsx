@@ -431,7 +431,7 @@ export function ImportWizard() {
                 placeholder="Sélectionner un délégué"
                 value={delegueChoisiId}
                 onChange={handleDelegueChange}
-                options={delegues.map((d) => ({ value: d.id, label: `${d.prenom} ${d.nom}` }))}
+                options={delegues.filter((d) => d.actif !== false).map((d) => ({ value: d.id, label: `${d.prenom} ${d.nom}` }))}
               />
             </Space>
           )}

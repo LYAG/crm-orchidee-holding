@@ -1,12 +1,16 @@
 ﻿'use client';
 
 import {
+  CheckCircleOutlined,
   DeleteOutlined,
   EditOutlined,
   EnvironmentOutlined,
+  HistoryOutlined,
   KeyOutlined,
   MailOutlined,
   PlusOutlined,
+  StopOutlined,
+  SwapOutlined,
   TeamOutlined,
   UserOutlined,
 } from '@ant-design/icons';
@@ -35,6 +39,7 @@ import { USER_ROLE_LABELS, UserRole } from '@/lib/constants';
 import { utilisateurService, zoneService } from '@/services';
 import type { InvitationResultat } from '@/services/api/UtilisateurService';
 import type { Utilisateur, Zone } from '@/types';
+import { HistoriqueTransfertsModal, TransfertPortefeuilleModal } from './TransfertPortefeuilleModal';
 
 const { Text, Title } = Typography;
 
@@ -703,6 +708,10 @@ export function UtilisateursZonesPage() {
   // Modal identifiants générés (création ou réinitialisation)
   const [acces, setAcces] = useState<Acces | null>(null);
 
+  // Transfert de portefeuille
+  const [sourceTransfert, setSourceTransfert] = useState<Utilisateur | null>(null);
+  const [historiqueOpen, setHistoriqueOpen] = useState(false);
+
   // Modal zone
   const [zoneModalOpen, setZoneModalOpen] = useState(false);
   const [editingZone, setEditingZone] = useState<Zone | null>(null);
@@ -759,8 +768,34 @@ export function UtilisateursZonesPage() {
       okButtonProps: { danger: true },
       cancelText: 'Annuler',
       onOk: async () => {
-        await utilisateurService.delete(u.id);
-        load();
+        try {
+          await utilisateurService.delete(u.id);
+          load();
+        } catch (err) {
+          message.error(err instanceof Error ? err.message : 'Erreur lors de la suppression.');
+        }
+      },
+    });
+  }
+
+  function confirmChangerActif(u: Utilisateur) {
+    const reactiver = u.actif === false;
+    modal.confirm({
+      title: reactiver ? 'Réactiver ce compte ?' : 'Désactiver ce compte ?',
+      content: reactiver
+        ? `${u.prenom} ${u.nom} pourra de nouveau se connecter avec son mot de passe actuel.`
+        : `${u.prenom} ${u.nom} ne pourra plus se connecter, sur le web comme sur mobile. Ses données et son historique sont conservés, et le compte peut être réactivé.`,
+      okText: reactiver ? 'Réactiver' : 'Désactiver',
+      okButtonProps: { danger: !reactiver },
+      cancelText: 'Annuler',
+      onOk: async () => {
+        try {
+          await utilisateurService.changerActif(u.id, reactiver);
+          message.success(reactiver ? 'Compte réactivé.' : 'Compte désactivé.');
+          load();
+        } catch (err) {
+          message.error(err instanceof Error ? err.message : 'Erreur lors de la mise à jour.');
+        }
       },
     });
   }
@@ -845,6 +880,7 @@ export function UtilisateursZonesPage() {
           <div>
             <Text strong style={{ display: 'block', fontSize: 14 }}>
               {u.prenom} {u.nom}
+              {u.actif === false && <Tag style={{ marginLeft: 8 }}>Désactivé</Tag>}
             </Text>
             <Text type="secondary" style={{ fontSize: 12 }}>
               <MailOutlined style={{ marginRight: 4 }} />
@@ -960,7 +996,8 @@ export function UtilisateursZonesPage() {
     {
       title: 'Actions',
       key: 'actions',
-      width: 150,
+      width: 240,
+      fixed: 'right' as const,
       render: (_: unknown, u: Utilisateur) => (
         <Space size={4}>
           <Tooltip title="Modifier">
@@ -988,6 +1025,28 @@ export function UtilisateursZonesPage() {
               icon={<KeyOutlined />}
               style={{ color: '#1F5FA8' }}
               onClick={() => confirmResetPassword(u)}
+            />
+          </Tooltip>
+          {u.role === UserRole.DELEGUE && (
+            <Tooltip title="Transférer le portefeuille">
+              <Button
+                type="text"
+                size="small"
+                aria-label={`Transférer le portefeuille de ${u.prenom} ${u.nom}`}
+                icon={<SwapOutlined />}
+                style={{ color: '#0F6E52' }}
+                onClick={() => setSourceTransfert(u)}
+              />
+            </Tooltip>
+          )}
+          <Tooltip title={u.actif === false ? 'Réactiver le compte' : 'Désactiver le compte'}>
+            <Button
+              type="text"
+              size="small"
+              aria-label={`${u.actif === false ? 'Réactiver' : 'Désactiver'} le compte de ${u.prenom} ${u.nom}`}
+              icon={u.actif === false ? <CheckCircleOutlined /> : <StopOutlined />}
+              style={{ color: u.actif === false ? '#0F6E52' : '#D46B08' }}
+              onClick={() => confirmChangerActif(u)}
             />
           </Tooltip>
           <Tooltip title="Supprimer">
@@ -1098,6 +1157,16 @@ export function UtilisateursZonesPage() {
               rowKey="id"
               search={false}
               size="middle"
+              scroll={{ x: 1080 }}
+              toolBarRender={() => [
+                <Button
+                  key="historique"
+                  icon={<HistoryOutlined />}
+                  onClick={() => setHistoriqueOpen(true)}
+                >
+                  Historique des transferts
+                </Button>,
+              ]}
               pagination={{ defaultPageSize: 10, showSizeChanger: true, showQuickJumper: true }}
             />
           </ProCard>
@@ -1194,6 +1263,17 @@ export function UtilisateursZonesPage() {
       />
 
       <AccesModal acces={acces} onClose={() => setAcces(null)} />
+
+      {sourceTransfert && (
+        <TransfertPortefeuilleModal
+          key={sourceTransfert.id}
+          source={sourceTransfert}
+          utilisateurs={utilisateurs}
+          onClose={() => setSourceTransfert(null)}
+          onTransfere={load}
+        />
+      )}
+      {historiqueOpen && <HistoriqueTransfertsModal onClose={() => setHistoriqueOpen(false)} />}
     </PageContainer>
   );
 }

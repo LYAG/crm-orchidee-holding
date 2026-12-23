@@ -54,6 +54,12 @@ export function professionnelsMock(): ProfessionnelSante[] {
 const gestesRealises: GesteRealise[] = deepClone(mockGestesRealises);
 const joursTournee: JourTournee[] = deepClone(mockJoursTournee);
 const demandesValidation: DemandeValidation[] = [];
+/** Exporté pour TransfertPortefeuilleServiceMock, qui change le délégué de ces éléments. */
+export {
+  demandesValidation as demandesValidationMock,
+  gestesRealises as gestesRealisesMock,
+  joursTournee as joursTourneeMock,
+};
 
 function enregistrerChangementStatut(
   professionnel: ProfessionnelSante,

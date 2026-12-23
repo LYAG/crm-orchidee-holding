@@ -24,6 +24,7 @@ import type { ReportingService } from './api/ReportingService';
 import type { RdvService } from './api/RdvService';
 import type { RoleService } from './api/RoleService';
 import type { SupportService } from './api/SupportService';
+import type { TransfertPortefeuilleService } from './api/TransfertPortefeuilleService';
 import type { UtilisateurService } from './api/UtilisateurService';
 import type { ZoneService } from './api/ZoneService';
 import { OrdreMissionServiceReal } from './real/OrdreMissionServiceReal';
@@ -47,6 +48,7 @@ function loadMocks() {
   const { RdvServiceMock } = require('./mocks/RdvServiceMock');
   const { RoleServiceMock } = require('./mocks/RoleServiceMock');
   const { SupportServiceMock } = require('./mocks/SupportServiceMock');
+  const { TransfertPortefeuilleServiceMock } = require('./mocks/TransfertPortefeuilleServiceMock');
   const { UtilisateurServiceMock } = require('./mocks/UtilisateurServiceMock');
   const { ZoneServiceMock } = require('./mocks/ZoneServiceMock');
   const { PurgeServiceMock } = require('./mocks/PurgeServiceMock');
@@ -63,6 +65,8 @@ function loadMocks() {
     professionnelService: new ProfessionnelServiceMock() as ProfessionnelService,
     produitService: new ProduitServiceMock() as ProduitService,
     reportingService: new ReportingServiceMock() as ReportingService,
+    transfertPortefeuilleService:
+      new TransfertPortefeuilleServiceMock() as TransfertPortefeuilleService,
     utilisateurService: new UtilisateurServiceMock() as UtilisateurService,
     zoneService: new ZoneServiceMock() as ZoneService,
     purgeService: new PurgeServiceMock() as PurgeService,
@@ -87,6 +91,7 @@ function loadReal() {
   const { RdvServiceReal } = require('./real/RdvServiceReal');
   const { RoleServiceReal } = require('./real/RoleServiceReal');
   const { SupportServiceReal } = require('./real/SupportServiceReal');
+  const { TransfertPortefeuilleServiceReal } = require('./real/TransfertPortefeuilleServiceReal');
   const { UtilisateurServiceReal } = require('./real/UtilisateurServiceReal');
   const { ZoneServiceReal } = require('./real/ZoneServiceReal');
   const { PurgeServiceReal } = require('./real/PurgeServiceReal');
@@ -103,6 +108,8 @@ function loadReal() {
     professionnelService: new ProfessionnelServiceReal() as ProfessionnelService,
     produitService: new ProduitServiceReal() as ProduitService,
     reportingService: new ReportingServiceReal() as ReportingService,
+    transfertPortefeuilleService:
+      new TransfertPortefeuilleServiceReal() as TransfertPortefeuilleService,
     utilisateurService: new UtilisateurServiceReal() as UtilisateurService,
     zoneService: new ZoneServiceReal() as ZoneService,
     purgeService: new PurgeServiceReal() as PurgeService,
@@ -125,6 +132,7 @@ export const opportuniteService = services.opportuniteService;
 export const professionnelService = services.professionnelService;
 export const produitService = services.produitService;
 export const reportingService = services.reportingService;
+export const transfertPortefeuilleService = services.transfertPortefeuilleService;
 export const utilisateurService = services.utilisateurService;
 export const zoneService = services.zoneService;
 export const purgeService = services.purgeService;

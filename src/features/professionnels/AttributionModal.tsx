@@ -48,7 +48,7 @@ export function AttributionModal({ open, onOpenChange, professionnel, delegues, 
         placeholder="Sélectionner un délégué"
         value={delegueId}
         onChange={setDelegueId}
-        options={delegues.map((d) => ({ value: d.id, label: `${d.prenom} ${d.nom}` }))}
+        options={delegues.filter((d) => d.actif !== false).map((d) => ({ value: d.id, label: `${d.prenom} ${d.nom}` }))}
       />
     </Modal>
   );
