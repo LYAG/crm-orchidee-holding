@@ -1,9 +1,12 @@
 'use client';
 
 import {
+  ArrowRightOutlined,
   CheckCircleOutlined,
+  CheckOutlined,
   CloseCircleOutlined,
   LeftOutlined,
+  PlayCircleOutlined,
   RightOutlined,
 } from '@ant-design/icons';
 import {
@@ -36,14 +39,52 @@ function formatTime(totalSeconds: number): string {
   return `${m}:${s}`;
 }
 
+/** Un support du RDV, dans l'ordre choisi à la planification. */
+export interface SupportDuRdvAPresenter {
+  id: string;
+  titre: string;
+}
+
+// Supports déjà présentés pendant cette visite (onglet courant) : la page étant rechargée pour
+// chaque support, on garde la trace hors de React pour cocher ceux qui sont faits.
+function cleSupportsPresentes(rdvId: string) {
+  return `presentation-rdv:${rdvId}`;
+}
+
+function lireSupportsPresentes(rdvId: string | undefined): string[] {
+  if (!rdvId || typeof window === 'undefined') return [];
+  try {
+    const brut = window.sessionStorage.getItem(cleSupportsPresentes(rdvId));
+    const liste: unknown = brut ? JSON.parse(brut) : [];
+    return Array.isArray(liste) ? liste.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function noterSupportPresente(rdvId: string | undefined, supportId: string): string[] {
+  const liste = lireSupportsPresentes(rdvId);
+  if (!rdvId || liste.includes(supportId)) return liste;
+  const maj = [...liste, supportId];
+  try {
+    window.sessionStorage.setItem(cleSupportsPresentes(rdvId), JSON.stringify(maj));
+  } catch {
+    // Stockage indisponible (navigation privée stricte) : seule la coche est perdue.
+  }
+  return maj;
+}
+
 interface Props {
   support: SupportCommercial;
   rdvId?: string;
+  /** Tous les supports du RDV (celui-ci compris), pour enchaîner sur les suivants. */
+  supportsDuRdv?: SupportDuRdvAPresenter[];
   tempsMoyenParSlide: number;
 }
 
-export function PresentationMode({ support, rdvId, tempsMoyenParSlide }: Props) {
+export function PresentationMode({ support, rdvId, supportsDuRdv = [], tempsMoyenParSlide }: Props) {
   const router = useRouter();
+  const [supportsPresentes, setSupportsPresentes] = useState<string[]>(() => lireSupportsPresentes(rdvId));
 
   const [pdfState, setPdfState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [pdfError, setPdfError] = useState<string | null>(null);
@@ -174,7 +215,10 @@ export function PresentationMode({ support, rdvId, tempsMoyenParSlide }: Props) 
           tempsPasse: timingsRef.current[i] ?? 0,
         })),
       })
-      .then(setSavedMetrique)
+      .then((m) => {
+        setSupportsPresentes(noterSupportPresente(rdvId, support.id));
+        setSavedMetrique(m);
+      })
       .catch(() => {});
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
@@ -225,6 +269,20 @@ export function PresentationMode({ support, rdvId, tempsMoyenParSlide }: Props) 
     else router.replace(rdvId ? '/rdv' : '/supports');
   }
 
+  // Support suivant à présenter : le prochain dans l'ordre du RDV qui n'a pas encore été
+  // présenté, sinon le premier non présenté qui le précède (un support sauté plus tôt).
+  const indexCourant = supportsDuRdv.findIndex((s) => s.id === support.id);
+  const restants = supportsDuRdv.filter((s) => s.id !== support.id && !supportsPresentes.includes(s.id));
+  const supportSuivant =
+    restants.find((s) => supportsDuRdv.indexOf(s) > indexCourant) ?? restants[0] ?? null;
+
+  // Remplace la page courante : « Retour » ramène toujours là d'où la présentation a été lancée.
+  function presenterSupport(id: string) {
+    if (quitteRef.current) return;
+    quitteRef.current = true;
+    router.replace(`/supports/${id}/presentation?rdvId=${rdvId}`);
+  }
+
   if (pdfState === 'loading') {
     return (
       <FullscreenMessage>
@@ -238,7 +296,14 @@ export function PresentationMode({ support, rdvId, tempsMoyenParSlide }: Props) 
     return (
       <FullscreenMessage>
         <Text style={{ color: '#e05252', fontSize: 16 }}>{pdfError}</Text>
-        <Button onClick={() => router.back()}>Retour</Button>
+        <Space>
+          <Button onClick={() => router.back()}>Retour</Button>
+          {supportSuivant && (
+            <Button type="primary" icon={<ArrowRightOutlined />} onClick={() => presenterSupport(supportSuivant.id)}>
+              Passer à « {supportSuivant.titre} »
+            </Button>
+          )}
+        </Space>
       </FullscreenMessage>
     );
   }
@@ -256,6 +321,10 @@ export function PresentationMode({ support, rdvId, tempsMoyenParSlide }: Props) 
       <PresentationSummary
         metrique={savedMetrique}
         support={support}
+        supportsDuRdv={supportsDuRdv}
+        supportsPresentes={supportsPresentes}
+        supportSuivant={supportSuivant}
+        onPresenter={presenterSupport}
         onReturn={() => router.back()}
       />
     );
@@ -441,10 +510,22 @@ function FullscreenMessage({ children }: { children: React.ReactNode }) {
 interface SummaryProps {
   metrique: MetriquePresentation;
   support: SupportCommercial;
+  supportsDuRdv: SupportDuRdvAPresenter[];
+  supportsPresentes: string[];
+  supportSuivant: SupportDuRdvAPresenter | null;
+  onPresenter: (supportId: string) => void;
   onReturn: () => void;
 }
 
-function PresentationSummary({ metrique, support, onReturn }: SummaryProps) {
+function PresentationSummary({
+  metrique,
+  support,
+  supportsDuRdv,
+  supportsPresentes,
+  supportSuivant,
+  onPresenter,
+  onReturn,
+}: SummaryProps) {
   const { conforme, dureeTotal, dureeMinimaleAttendue, slides } = metrique;
 
   const columns = [
@@ -563,10 +644,62 @@ function PresentationSummary({ metrique, support, onReturn }: SummaryProps) {
           </Tooltip>
         </div>
 
+        {supportsDuRdv.length > 1 && (
+          <div style={{ ...statCardStyle, textAlign: 'left', marginTop: 24 }}>
+            <Text style={{ color: '#888', fontSize: 12, display: 'block', marginBottom: 8 }}>
+              Supports de ce rendez-vous ({supportsPresentes.filter((id) => supportsDuRdv.some((s) => s.id === id)).length}/
+              {supportsDuRdv.length} présentés)
+            </Text>
+            {supportsDuRdv.map((s, index) => {
+              const courant = s.id === support.id;
+              const fait = supportsPresentes.includes(s.id);
+              return (
+                <div
+                  key={s.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    padding: '6px 0',
+                    borderTop: index === 0 ? 'none' : '1px solid #2a2a2a',
+                  }}
+                >
+                  <Text style={{ color: courant ? '#fff' : '#bbb' }}>
+                    {index + 1}. {s.titre}
+                  </Text>
+                  {fait ? (
+                    <Tag color="success" icon={<CheckOutlined />} style={{ marginInlineEnd: 0 }}>
+                      {courant ? 'Vient d’être présenté' : 'Présenté'}
+                    </Tag>
+                  ) : (
+                    <Button size="small" icon={<PlayCircleOutlined />} onClick={() => onPresenter(s.id)}>
+                      Présenter
+                    </Button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
         <div style={{ textAlign: 'center', marginTop: 24 }}>
-          <Button type="primary" size="large" onClick={onReturn}>
-            Retour
-          </Button>
+          <Space size="middle" wrap style={{ justifyContent: 'center' }}>
+            <Button size="large" type={supportSuivant ? 'default' : 'primary'} onClick={onReturn}>
+              {supportSuivant ? 'Terminer ici' : 'Retour'}
+            </Button>
+            {supportSuivant && (
+              <Button
+                type="primary"
+                size="large"
+                icon={<ArrowRightOutlined />}
+                iconPlacement="end"
+                onClick={() => onPresenter(supportSuivant.id)}
+              >
+                Support suivant : {supportSuivant.titre}
+              </Button>
+            )}
+          </Space>
         </div>
       </div>
     </div>
