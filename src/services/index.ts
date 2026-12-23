@@ -8,6 +8,7 @@
  * application factice (connexion et données simulées).
  */
 
+import type { AuditService } from './api/AuditService';
 import type { AuthService } from './api/AuthService';
 import type { FormationService } from './api/FormationService';
 import type { MessagerieService } from './api/MessagerieService';
@@ -36,6 +37,7 @@ const useMocks = process.env.NEXT_PUBLIC_USE_MOCKS === 'true';
    à la fois les mocks et les implémentations réelles, quel que soit NEXT_PUBLIC_USE_MOCKS. */
 
 function loadMocks() {
+  const { AuditServiceMock } = require('./mocks/AuditServiceMock');
   const { AuthServiceMock } = require('./mocks/AuthServiceMock');
   const { ObjectifConversionServiceMock } = require('./mocks/ObjectifConversionServiceMock');
   const { NotationServiceMock } = require('./mocks/NotationServiceMock');
@@ -56,6 +58,7 @@ function loadMocks() {
   const { MessagerieServiceMock } = require('./mocks/MessagerieServiceMock');
 
   return {
+    auditService: new AuditServiceMock() as AuditService,
     authService: new AuthServiceMock() as AuthService,
     rdvService: new RdvServiceMock() as RdvService,
     roleService: new RoleServiceMock() as RoleService,
@@ -79,6 +82,7 @@ function loadMocks() {
 }
 
 function loadReal() {
+  const { AuditServiceReal } = require('./real/AuditServiceReal');
   const { AuthServiceReal } = require('./real/AuthServiceReal');
   const { ObjectifConversionServiceReal } = require('./real/ObjectifConversionServiceReal');
   const { NotationServiceReal } = require('./real/NotationServiceReal');
@@ -99,6 +103,7 @@ function loadReal() {
   const { MessagerieServiceReal } = require('./real/MessagerieServiceReal');
 
   return {
+    auditService: new AuditServiceReal() as AuditService,
     authService: new AuthServiceReal() as AuthService,
     rdvService: new RdvServiceReal() as RdvService,
     roleService: new RoleServiceReal() as RoleService,
@@ -123,6 +128,7 @@ function loadReal() {
 
 const services = useMocks ? loadMocks() : loadReal();
 
+export const auditService = services.auditService;
 export const authService = services.authService;
 export const rdvService = services.rdvService;
 export const roleService = services.roleService;

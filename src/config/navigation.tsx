@@ -1,5 +1,6 @@
 import {
   AimOutlined,
+  AuditOutlined,
   BarChartOutlined,
   BellOutlined,
   BookOutlined,
@@ -249,6 +250,13 @@ const allRoutes: MenuRoute[] = [
         roles: ['ADMIN'],
       },
       {
+        path: '/parametres/journal-audit',
+        name: "Journal d'audit",
+        description: 'Exports de données et connexions, y compris hors ligne',
+        icon: <AuditOutlined />,
+        permission: 'JOURNAL_AUDIT',
+      },
+      {
         path: '/parametres/roles',
         name: 'Rôles & permissions',
         description: 'Accès de chaque rôle aux modules',
@@ -313,6 +321,7 @@ export const PAGE_TITLES: Record<string, string> = {
   '/parametres/mail': 'Mail',
   '/messagerie': 'Messagerie',
   '/parametres/roles': 'Rôles & permissions',
+  '/parametres/journal-audit': "Journal d'audit",
   '/parametres/purge': 'Purge base de données',
   '/formation': 'Formation',
   '/formation/mon-espace': 'Mon espace Formation',

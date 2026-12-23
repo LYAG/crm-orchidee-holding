@@ -2,6 +2,7 @@
 
 import {
   AimOutlined,
+  AuditOutlined,
   AppstoreOutlined,
   BarChartOutlined,
   BellOutlined,
@@ -49,6 +50,7 @@ const { Text } = Typography;
 
 const ICON_MAP: Record<string, React.ReactNode> = {
   AimOutlined: <AimOutlined />,
+  AuditOutlined: <AuditOutlined />,
   EditOutlined: <EditOutlined />,
   DashboardOutlined: <DashboardOutlined />,
   TeamOutlined: <TeamOutlined />,

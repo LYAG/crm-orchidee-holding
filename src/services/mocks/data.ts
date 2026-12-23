@@ -369,6 +369,17 @@ export const permissionModules: PermissionModule[] = [
     access: { DELEGUE: 'full', MANAGER: 'none', ADMIN: 'none' },
     labels: { DELEGUE: 'Suit ses formations, passe les évaluations, consulte ses résultats publiés' },
   },
+  {
+    id: 'perm-journal-audit',
+    module: 'Journal d’audit (exports et connexions)',
+    icon: 'AuditOutlined',
+    code: 'JOURNAL_AUDIT',
+    access: { DELEGUE: 'none', MANAGER: 'none', ADMIN: 'full' },
+    labels: {
+      MANAGER: 'Exports et connexions de son équipe',
+      ADMIN: 'Tous les exports et toutes les connexions',
+    },
+  },
 ];
 
 // ─── Rendez-vous ─────────────────────────────────────────────────────────────

@@ -8,7 +8,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { formatFcfa } from '@/lib/format';
 import { UserRole } from '@/lib/constants';
-import { construireLigneFiltres, construireTableauHtml, imprimerRapport } from '@/lib/impression';
+import {
+  construireLigneFiltres,
+  construireTableauHtml,
+  decrireFiltres,
+  imprimerRapport,
+  type FiltreImprime,
+} from '@/lib/impression';
 import { professionnelService, rdvService, utilisateurService, zoneService } from '@/services';
 import type {
   Centre,
@@ -233,7 +239,7 @@ export function SuiviProfessionnelsTab() {
       .sort((a, b) => b.coutPro - a.coutPro);
   }, [professionnelsScope, gestesRealises, rdvs, centres]);
 
-  const resumeFiltres = construireLigneFiltres([
+  const filtresImprimes: FiltreImprime[] = [
     { label: 'Zone', valeur: zones.find((z) => z.id === filterZoneId)?.nom },
     { label: 'Centre', valeur: centres.find((c) => c.id === filterCentreId)?.nom },
     { label: 'Spécialité', valeur: specialites.find((s) => s.id === filterSpecialiteId)?.libelle },
@@ -243,7 +249,8 @@ export function SuiviProfessionnelsTab() {
         ? `${delegues.find((d) => d.id === filterDelegueId)!.prenom} ${delegues.find((d) => d.id === filterDelegueId)!.nom}`
         : undefined,
     },
-  ]);
+  ];
+  const resumeFiltres = construireLigneFiltres(filtresImprimes);
 
   function imprimerTableauSuivi(titre: string, entetes: string[], lignes: (string | number)[][]) {
     const corps = `
@@ -253,7 +260,11 @@ export function SuiviProfessionnelsTab() {
       </p>
       ${construireTableauHtml(entetes, lignes)}
     `;
-    imprimerRapport(titre, corps);
+    imprimerRapport(titre, corps, {
+      ecran: `Reporting équipe — Suivi professionnels — ${titre}`,
+      filtres: decrireFiltres(filtresImprimes),
+      nbLignes: lignes.length,
+    });
   }
 
   function handleImprimerCouverture() {

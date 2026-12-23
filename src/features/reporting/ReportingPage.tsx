@@ -29,7 +29,13 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useZoneFilter } from '@/components/ZoneFilterContext';
 import { UserRole } from '@/lib/constants';
-import { construireLigneFiltres, construireTableauHtml, imprimerRapport } from '@/lib/impression';
+import {
+  construireLigneFiltres,
+  construireTableauHtml,
+  decrireFiltres,
+  imprimerRapport,
+  type FiltreImprime,
+} from '@/lib/impression';
 import {
   professionnelService,
   rdvService,
@@ -251,14 +257,15 @@ export function ReportingPage() {
   }
 
   function handleImprimerProfessionnels() {
-    const resumeFiltres = construireLigneFiltres([
+    const filtresImprimes: FiltreImprime[] = [
       { label: 'Zone', valeur: zones.find((z) => z.id === zoneEffectiveId)?.nom },
       { label: 'Délégué', valeur: delegues.find((d) => d.id === filterDelegueId) ? `${delegues.find((d) => d.id === filterDelegueId)!.prenom} ${delegues.find((d) => d.id === filterDelegueId)!.nom}` : undefined },
       {
         label: 'Période',
         valeur: dateRange ? `${dateRange[0].format('DD/MM/YYYY')} — ${dateRange[1].format('DD/MM/YYYY')}` : undefined,
       },
-    ]);
+    ];
+    const resumeFiltres = construireLigneFiltres(filtresImprimes);
     const entetes = ['Professionnel de santé', 'Centre', 'Zone', 'Statut', 'RDV total', 'RDV réalisés', 'Qualifiés'];
     const lignes = rows.map((r) => {
       const centre = centres.find((c) => c.id === r.professionnel.centreId);
@@ -284,7 +291,10 @@ export function ReportingPage() {
       </p>
       ${construireTableauHtml(entetes, lignes)}
     `;
-    imprimerRapport('Reporting équipe — Professionnels', corps);
+    imprimerRapport('Reporting équipe — Professionnels', corps, {
+      filtres: decrireFiltres(filtresImprimes),
+      nbLignes: lignes.length,
+    });
   }
 
   const tauxQual =

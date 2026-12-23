@@ -21,7 +21,13 @@ import { useAuth } from '@/hooks/useAuth';
 import { usePermission } from '@/hooks/usePermission';
 import { useZoneFilter } from '@/components/ZoneFilterContext';
 import { UserRole } from '@/lib/constants';
-import { construireLigneFiltres, construireTableauHtml, imprimerRapport } from '@/lib/impression';
+import {
+  construireLigneFiltres,
+  construireTableauHtml,
+  decrireFiltres,
+  imprimerRapport,
+  type FiltreImprime,
+} from '@/lib/impression';
 import { professionnelService, utilisateurService, zoneService } from '@/services';
 import type { Centre, DemandeValidation, FiltresProfessionnel, GesteRealise, ProfessionnelSante, Specialite, Utilisateur, Zone } from '@/types';
 import { JourSemaine, StatutDemandeValidation, StatutProfessionnel, TypeDemandeValidation } from '@/types';
@@ -403,7 +409,7 @@ export function ProfessionnelsPage() {
       const filtres = derniersFiltresRef.current;
       const professionnels = await professionnelService.getProfessionnels(filtres);
 
-      const resumeFiltres = construireLigneFiltres([
+      const filtresImprimes: FiltreImprime[] = [
         { label: 'Zone', valeur: zones.find((z) => z.id === filtres.zoneId)?.nom },
         { label: 'Centre', valeur: centres.find((c) => c.id === filtres.centreId)?.nom },
         { label: 'Spécialité', valeur: specialites.find((s) => s.id === filtres.specialiteId)?.libelle },
@@ -415,7 +421,8 @@ export function ProfessionnelsPage() {
             : undefined,
         },
         { label: 'Statut', valeur: filtres.statut ? STATUT_CONFIG[filtres.statut].label : undefined },
-      ]);
+      ];
+      const resumeFiltres = construireLigneFiltres(filtresImprimes);
 
       const entetes = ['Professionnel', ...(role !== UserRole.DELEGUE ? ['Délégué'] : []), 'Centre', 'Zone', 'Spécialités', 'Jours de consultation', 'Statut'];
       const lignes = professionnels.map((p) => {
@@ -441,7 +448,10 @@ export function ProfessionnelsPage() {
         <p style="font-size:13px; margin:16px 0 8px;"><strong>${professionnels.length}</strong> professionnel(s)</p>
         ${construireTableauHtml(entetes, lignes)}
       `;
-      imprimerRapport('Professionnels de santé', corps);
+      imprimerRapport('Professionnels de santé', corps, {
+        filtres: decrireFiltres(filtresImprimes),
+        nbLignes: professionnels.length,
+      });
     } catch {
       message.error("Erreur lors de la préparation de l'impression.");
     } finally {
