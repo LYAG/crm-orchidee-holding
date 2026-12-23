@@ -14,7 +14,7 @@ const { Dragger } = Upload;
 const { Text } = Typography;
 
 // Alias d'en-têtes acceptés (comparaison compacte : majuscules, sans ponctuation ni espaces).
-const ALIAS_LIBELLE = ['GESTE', 'GESTES', 'LIBELLE', 'LIBELLÉ', 'GESTEMARKETING'];
+const ALIAS_LIBELLE = ['ACTION', 'ACTIONS', 'ACTIONMARKETING', 'ACTIONSMARKETING', 'GESTE', 'GESTES', 'LIBELLE', 'LIBELLÉ', 'GESTEMARKETING'];
 const ALIAS_CATEGORIE = ['CATEGORIE', 'CATÉGORIE'];
 const ALIAS_COUT = ['COUT', 'COÛT', 'COUTINDICATIF', 'COÛTINDICATIF', 'COUTINDICATIFFCFA', 'COUTFCFA'];
 
@@ -105,7 +105,7 @@ export function ImportGestesModal({ open, onClose, onImported }: Props) {
         }
       }
       if (indexEntete < 0) {
-        message.error("En-tête introuvable : le fichier doit contenir une colonne GESTE (ou LIBELLE).");
+        message.error("En-tête introuvable : le fichier doit contenir une colonne ACTION (ou LIBELLE).");
         return false;
       }
 
@@ -176,7 +176,7 @@ export function ImportGestesModal({ open, onClose, onImported }: Props) {
 
   const columns: ColumnsType<LigneGeste> = [
     { title: 'Ligne', dataIndex: 'ligneExcel', width: 70 },
-    { title: 'Geste', dataIndex: 'libelle', render: (v: string) => <Text strong>{v}</Text> },
+    { title: 'Action marketing', dataIndex: 'libelle', render: (v: string) => <Text strong>{v}</Text> },
     {
       title: 'Catégorie',
       render: (_, l) =>
@@ -195,7 +195,7 @@ export function ImportGestesModal({ open, onClose, onImported }: Props) {
   return (
     <Modal
       open={open}
-      title="Importer des gestes marketing"
+      title="Importer des actions marketing"
       onCancel={handleClose}
       width={760}
       footer={null}
@@ -206,10 +206,10 @@ export function ImportGestesModal({ open, onClose, onImported }: Props) {
           title="Import terminé"
           subTitle={
             <Space orientation="vertical">
-              <span>{resultat.crees} geste(s) créé(s)</span>
-              <span>{resultat.ignores} déjà existant(s) ignoré(s)</span>
+              <span>{resultat.crees} action(s) marketing créée(s)</span>
+              <span>{resultat.ignores} déjà existante(s) ignorée(s)</span>
               {resultat.libellesIgnores.length > 0 && (
-                <Text type="secondary">Ignorés : {resultat.libellesIgnores.join(', ')}</Text>
+                <Text type="secondary">Ignorées : {resultat.libellesIgnores.join(', ')}</Text>
               )}
             </Space>
           }
@@ -224,7 +224,7 @@ export function ImportGestesModal({ open, onClose, onImported }: Props) {
           <Alert
             type="info"
             showIcon
-            message="Format attendu : une colonne GESTE (ou LIBELLE), et en option CATEGORIE (Repas, Cadeau, Financier, Échantillon, Autre) et COUT."
+            message="Format attendu : une colonne ACTION (ou LIBELLE), et en option CATEGORIE (Repas, Cadeau, Financier, Échantillon, Autre) et COUT."
           />
           <Dragger accept=".xlsx,.xls,.csv" beforeUpload={handleFileSelected} showUploadList={false} disabled={chargement}>
             <p className="ant-upload-drag-icon">
@@ -241,8 +241,8 @@ export function ImportGestesModal({ open, onClose, onImported }: Props) {
             showIcon
             message={
               nbACreer > 0
-                ? `${nbACreer} geste(s) seront créés — ${nbIgnores} ligne(s) ignorée(s) (déjà existantes ou en doublon).`
-                : 'Tous les gestes du fichier existent déjà : rien ne sera créé.'
+                ? `${nbACreer} action(s) marketing seront créées — ${nbIgnores} ligne(s) ignorée(s) (déjà existantes ou en doublon).`
+                : 'Toutes les actions marketing du fichier existent déjà : rien ne sera créé.'
             }
           />
           <Table<LigneGeste>

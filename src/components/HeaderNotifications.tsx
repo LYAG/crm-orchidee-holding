@@ -104,7 +104,7 @@ export function HeaderNotifications({ user }: Props) {
             icon: <SafetyCertificateOutlined />,
             type: 'info',
             title: `${demandesEnAttente.length} demande${demandesEnAttente.length > 1 ? 's' : ''} en attente de validation`,
-            description: 'Centres, spécialités, gestes, doublons et classifications à valider.',
+            description: 'Centres, spécialités, actions marketing, doublons et classifications à valider.',
             link: '/validations',
           });
         }

@@ -114,7 +114,7 @@ export class ProfessionnelServiceReal implements ProfessionnelService {
   /** Pas de DELETE côté backend — désactivation (actif=false). */
   async deleteGesteMarketing(id: string): Promise<void> {
     const geste = (await this.getGestesMarketing()).find((g) => g.id === id);
-    if (!geste) throw new Error(`Geste marketing introuvable : ${id}`);
+    if (!geste) throw new Error(`Action marketing introuvable : ${id}`);
     await this.updateGesteMarketing(id, { ...geste, actif: false });
   }
 

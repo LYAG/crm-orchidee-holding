@@ -57,10 +57,10 @@ export function GestesMarketingPage() {
     try {
       if (editing) {
         await professionnelService.updateGesteMarketing(editing.id, values);
-        message.success('Geste mis à jour.');
+        message.success('Action marketing mise à jour.');
       } else {
         await professionnelService.createGesteMarketing(values);
-        message.success('Geste créé.');
+        message.success('Action marketing créée.');
       }
       actionRef.current?.reload();
       return true;
@@ -72,14 +72,14 @@ export function GestesMarketingPage() {
 
   function confirmDelete(geste: GesteMarketing) {
     modal.confirm({
-      title: 'Supprimer ce geste ?',
-      content: `"${geste.libelle}" sera définitivement supprimé du référentiel.`,
+      title: 'Supprimer cette action marketing ?',
+      content: `"${geste.libelle}" sera définitivement supprimée du référentiel.`,
       okText: 'Supprimer',
       okButtonProps: { danger: true },
       cancelText: 'Annuler',
       onOk: async () => {
         await professionnelService.deleteGesteMarketing(geste.id);
-        message.success('Geste supprimé.');
+        message.success('Action marketing supprimée.');
         actionRef.current?.reload();
       },
     });
@@ -87,7 +87,7 @@ export function GestesMarketingPage() {
 
   const columns: ProColumns<GesteMarketing>[] = [
     {
-      title: 'Geste',
+      title: 'Action marketing',
       dataIndex: 'libelle',
       render: (_, g) => (
         <span style={{ fontWeight: 600, color: '#123832' }}>
@@ -140,11 +140,11 @@ export function GestesMarketingPage() {
   ];
 
   return (
-    <PageContainer title="Gestes marketing" subTitle="Référentiel dynamique">
+    <PageContainer title="Actions marketing" subTitle="Référentiel dynamique">
       <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
         <Col xs={24} sm={8}>
           <div style={{ padding: '16px 20px', borderRadius: 10, background: '#F6F8F7', border: '1px solid #E3EAE7' }}>
-            <Statistic title="Gestes réalisés ce mois" value={stats?.nbGestesCeMois ?? 0} />
+            <Statistic title="Actions marketing réalisées ce mois" value={stats?.nbGestesCeMois ?? 0} />
           </div>
         </Col>
         <Col xs={24} sm={8}>
@@ -154,7 +154,7 @@ export function GestesMarketingPage() {
         </Col>
         <Col xs={24} sm={8}>
           <div style={{ padding: '16px 20px', borderRadius: 10, background: '#F6F8F7', border: '1px solid #E3EAE7' }}>
-            <div style={{ fontSize: 13, color: '#627A74', marginBottom: 8 }}>Top 5 gestes utilisés</div>
+            <div style={{ fontSize: 13, color: '#627A74', marginBottom: 8 }}>Top 5 des actions marketing</div>
             {stats && stats.topGestes.length > 0 ? (
               stats.topGestes.map((g) => (
                 <div key={g.gesteMarketingId} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '2px 0' }}>
@@ -199,7 +199,7 @@ export function GestesMarketingPage() {
                     setModalOpen(true);
                   }}
                 >
-                  Nouveau geste
+                  Nouvelle action marketing
                 </Button>,
               ]
             : []
@@ -213,7 +213,7 @@ export function GestesMarketingPage() {
       />
 
       <ModalForm<GesteFormValues>
-        title={editing ? 'Modifier le geste' : 'Nouveau geste marketing'}
+        title={editing ? 'Modifier l’action marketing' : 'Nouvelle action marketing'}
         open={modalOpen}
         onOpenChange={(open) => {
           setModalOpen(open);

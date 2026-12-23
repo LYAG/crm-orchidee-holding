@@ -162,7 +162,7 @@ async function resoudreGestes(ligne: ProfessionnelAImporter, ctx: ContexteSoumis
       await professionnelService.creerDemandeValidation({
         type: TypeDemandeValidation.NOUVEAU_GESTE,
         delegueId: ctx.delegueId,
-        libelle: `Nouveau geste créé à l'import : "${libelleBrut}"`,
+        libelle: `Nouvelle action marketing créée à l'import : "${libelleBrut}"`,
         donnees: { libelle: libelleBrut, actif: true },
       });
       ctx.resultat.demandesValidation++;

@@ -181,7 +181,7 @@ const allRoutes: MenuRoute[] = [
       },
       {
         path: '/referentiels/gestes',
-        name: 'Gestes marketing',
+        name: 'Actions marketing',
         icon: <GiftOutlined />,
         roles: ['ADMIN', 'MANAGER'],
       },
@@ -301,7 +301,7 @@ export const PAGE_TITLES: Record<string, string> = {
   '/referentiels': 'Référentiels',
   '/referentiels/centres': 'Centres de santé',
   '/referentiels/specialites': 'Spécialités',
-  '/referentiels/gestes': 'Gestes marketing',
+  '/referentiels/gestes': 'Actions marketing',
   '/referentiels/produits': 'Produits pharmaceutiques',
   '/referentiels/types-mission': 'Types de mission',
   '/referentiels/moyens-transport': 'Moyens de transport',

@@ -15,7 +15,7 @@ const TYPE_LABELS: Record<TypeDemandeValidation, string> = {
   [TypeDemandeValidation.DOUBLON_PROFESSIONNEL]: 'Doublon professionnel',
   [TypeDemandeValidation.NOUVEAU_CENTRE]: 'Nouveau centre',
   [TypeDemandeValidation.NOUVELLE_SPECIALITE]: 'Nouvelle spécialité',
-  [TypeDemandeValidation.NOUVEAU_GESTE]: 'Nouveau geste',
+  [TypeDemandeValidation.NOUVEAU_GESTE]: 'Nouvelle action marketing',
   [TypeDemandeValidation.CHANGEMENT_CLASSIFICATION]: 'Changement de classification',
   [TypeDemandeValidation.MODIFICATION_PROFESSIONNEL]: 'Modification de fiche',
 };
